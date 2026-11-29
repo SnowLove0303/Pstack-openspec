@@ -14,6 +14,7 @@
 | **`/ps-apply`** | Step 3（施工） | `[-]` 单焦点施工 + VS Code Diff 检阅 | 遵守 Class A–D 边界与 `--max-warnings=0` |
 | **`/mech-audit`** | **模式一：机械审计** | 0-Token 确定性脚本与 L2 守卫扫描 | 运行 `check-anti-hardcoding.mjs --git-diff` 等守卫，输出真实退出码 |
 | **`/ortho-audit`** | **模式二：Agent 审计** | **OrthoAudit** 纯 Agent 语义介入审计（不依赖脚本） | Agent 亲读 `git diff`，执行语义三问 + 异构探针 + 逐文件审计表 |
+| **`/ui-audit`** | **UI 专项审计** | 少字原则、`distill` 提纯与过多说明内容审查 | 对指定组件/页面核查废话段落、眉标、嵌套卡片与 Badge 预算 |
 | **`/ps-verify`** | Step 4–5（终审） | 两阶双轨终审、1:1 核销清算与归档 | `[Measured]` 退码 0 + `openspec validate --all --strict` |
 | **`/ps-guide`** | 帮助导航 | 快速展示全部 `/` 指令与场景选型 | 即时速查 |
 

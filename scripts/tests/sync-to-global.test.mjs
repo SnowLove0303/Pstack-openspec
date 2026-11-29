@@ -36,6 +36,7 @@ test('sync-to-global engine executes idempotently and deploys Single-Entry Ps-op
       join(tempRoot, 'config', 'plugins', 'ps-openspec', 'plugin.json'),
       join(tempRoot, 'config', 'plugins', 'ps-openspec', 'skills', 'mech-audit', 'SKILL.md'),
       join(tempRoot, 'config', 'plugins', 'ps-openspec', 'skills', 'ortho-audit', 'SKILL.md'),
+      join(tempRoot, 'config', 'plugins', 'ps-openspec', 'skills', 'ui-audit', 'SKILL.md'),
       join(tempRoot, 'config', 'plugins', 'ps-openspec', 'skills', 'ps-guide', 'SKILL.md')
     ];
 
