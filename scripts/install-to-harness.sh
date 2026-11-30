@@ -77,7 +77,10 @@ NEEDS_SETUP=0
 if [[ -z "$OPEN_SPEC_CONTEXT" ]]; then
   NEEDS_SETUP=1
 else
-  if ! printf '%s' "$OPEN_SPEC_CONTEXT" | node -e 'const fs=require("fs");const path=require("path");const canon=p=>process.platform==="win32"?path.win32.normalize(p).replace(/\\+$/g,"").toLowerCase():path.resolve(p);const target=canon(process.argv[1]);const context=JSON.parse(fs.readFileSync(0,"utf8"));if(!context.root||canon(context.root.path)!==target)process.exit(1)' "$TARGET_NATIVE_PATH"; then
+  ROOT_CHECK="$(printf '%s' "$OPEN_SPEC_CONTEXT" | node -e 'const fs=require("fs");const path=require("path");const canon=p=>process.platform==="win32"?path.win32.normalize(p).replace(/\\+$/g,"").toLowerCase():path.resolve(p);const target=canon(process.argv[1]);const context=JSON.parse(fs.readFileSync(0,"utf8"));if(!context.root||!context.root.path){console.log("NO_ROOT");}else if(canon(context.root.path)!==target){console.log("MISMATCH");}else{console.log("OK");}' "$TARGET_NATIVE_PATH" 2>/dev/null || echo "NO_ROOT")"
+  if [[ "$ROOT_CHECK" == "NO_ROOT" ]]; then
+    NEEDS_SETUP=1
+  elif [[ "$ROOT_CHECK" != "OK" ]]; then
     echo "TargetDir must be the OpenSpec root." >&2
     exit 1
   fi
