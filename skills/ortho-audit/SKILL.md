@@ -1,27 +1,30 @@
 ---
 name: ortho-audit
-description: "OrthoAudit（纯 Agent 认知介入正交与硬编码审计 Skill）：不依赖静态扫描脚本，由 Agent 直接读取变动文件与 git diff，围绕四类硬编码靶标、六元资产分层、Class A–D 边界、Axiom 85 四维通用性论证、if 非通用性判断专项审计、Axiom 86 防机械绕过与真物对齐，输出逐文件与逐条 if 裁决表。"
+description: "OrthoAudit（纯 Agent 认知介入正交与架构缺陷审计 Skill）：不依赖静态扫描脚本，由 Agent 直接读取变动文件与 git diff，围绕七类通用性/架构缺陷靶标、六元资产分层、Class A–D 边界、Axiom 85 四维通用性论证、if 非通用性判断专项审计、Axiom 86 防机械绕过与真物对齐、SSOT 与 Fail-Closed 守则，输出逐文件与逐条 if 裁决表。"
 ---
 
-# OrthoAudit · 纯 Agent 认知介入正交与硬编码审计体系 (Pure Agent Audit Skill)
+# OrthoAudit · 纯 Agent 认知介入正交与架构缺陷审计体系 (Pure Agent Audit Skill)
 
 > **模式定位**：**纯 Agent 介入语义审计（不依赖静态扫描脚本）**。如需 0-Token 机械脚本扫描，请先跑 `/mech-audit`；但机械绿灯**绝不可替代**本 Skill 的人工/Agent 语义深审。
 
 ---
 
-## 一、审计前置标尺：四类硬编码靶标 × 六元分层 × Class A–D
+## 一、审计前置标尺：七类靶标 × 六元分层 × Class A–D
 
-### 1. 四类硬编码猎杀靶标（含合法白名单边界）
-1. **数据内嵌硬编码（Data-in-Engine）**：将业务实体名、模板字段清单、标签别名映射表、预设词典、阈值权重等随场景变化的数据直接写死在通用源码中，未外置到数据库、可插拔 Schema 或配置层（Axiom 84）。
+### 1. 七类硬编码与架构腐化猎杀靶标（含合法白名单边界）
+1. **数据内嵌硬编码（Data-in-Engine）**：将业务实体名、模板字段清单、标签别名映射表、同义词替换词典、预设阈值等随场景变化的数据直接写死在通用源码中，未外置到数据库、可插拔 Schema 或配置层（Axiom 84）。
 2. **隐式情境凑过改码（Context-Fitting Hack）**：表面无业务字面量，但为了强行通过当前任务/样本而放宽通用校验、修改共享函数默认分支、增设服务单一场景的旁路开关/参数，或未通过 Axiom 85 四维通用性论证（`CONTEXT_FITTING_HACK_BLOCKED`）。
-3. **`if` 非通用性条件分支（Non-Universal `if` Branch）**：在 `if / else if / switch / ? :` 中写死特定样本字面量、魔数阈值/行号/段落特征、穷举分支链或屏蔽不变量的兜底开关（`NON_UNIVERSAL_IF_BRANCH_BLOCKED`）。
-4. **机械替代认知与宿主耦合（Cognitive-Bypass & Host-Coupling）**：用死板机械脚本默认分支绕过工作流中声明由 Agent 认知处理的阶段、代签完成凭证（Axiom 86），或在通用资产中写死单机绝对路径、端口或特定项目名词（Axiom 67）。
-5. **合法常量白名单（防过度抽象）**：命中 **Category ④ 协议与标准不变量**（标准协议状态码、文件头魔数、数学/物理常数、CLI 自身标志、纯结构拓扑角色枚举）允许源码枚举，标注 `Whitelisted (Category 4)` 豁免，严禁矫枉过正。
+3. **`if` 非通用性条件分支（Non-Universal `if` Branch）**：在 `if / else if / switch / ? :` 中写死特定样本字面量、固定编号/索引锚定、伪能力兜底、魔数阈值/特征凑过、穷举分支链或屏蔽不变量的兜底开关（`NON_UNIVERSAL_IF_BRANCH_BLOCKED`）。
+4. **机械替代认知与借封印漂白（Cognitive-Bypass & Lock-Laundering）**：用机械脚本默认分支绕过工作流中声明由 Agent 认知处理的阶段、代签完成凭证（Axiom 86），或在 `@ANTIGRAVITY_INVARIANT_LOCK` / `@FIX_TAG` / “零硬编码”自证注释掩护下夹带特判（`LOCK_LAUNDERING_HARDCODING_BLOCKED`）。
+5. **SSOT 分裂与跨模块函数克隆（SSOT Duplication & Cloning）**：未通过统一函数/API 从权威模块取数，而在另一模块复制粘贴同名/同义函数（如两处各自维护一份归一化/识别/渲染逻辑）或重写映射表（`SSOT_DUPLICATION_BLOCKED`）。
+6. **依赖倒置违例、DB 直连穿透与隐式入参污染（IoC Violation & Implicit Mutation）**：`L2` 通用核心或 `L4` UI 层直接 `import` 业务 DB/上层模块（`DEPENDENCY_INVERSION_VIOLATION_BLOCKED`），或通过 `item._tempFlag = true` 篡改入参传递隐式状态（`IMPLICIT_INPUT_MUTATION_BLOCKED`），以及在巨石文件（> 50 KB）中继续混杂多层职责。
+7. **静默吞错黑洞与宿主路径耦合（Silent Catch & Host Coupling）**：使用空 `catch {}` 或静默 `catch { return null/[]/'' }` 掩盖异常导致非法状态流转（`SILENT_CATCH_SWALLOW_BLOCKED`），或在源码中写死单机绝对路径/固定端口（Axiom 67）。
+8. **合法常量白名单（防过度抽象）**：命中 **Category ④ 协议与标准不变量**（标准协议状态码、文件头魔数、数学/物理常数、CLI 自身标志、纯结构拓扑角色枚举）允许源码枚举，标注 `Whitelisted (Category 4)` 豁免，严禁矫枉过正。
 
 ### 2. 系统代码与内容六元分类
-1. **`[Engine Core]` 通用引擎原语层**：纯算法、状态机、元模型、拓扑原语（**0 业务词、0 实例数据、0 外部格式假设**）。
-2. **`[ACL]` 边界防腐层**：输入清洗、脏格式兼容、异构字段归一化适配器。
-3. **`[Pluggable Schema]` 可插拔 Schema 与策略层**：随模板/场景变化的字段映射、校验规则、阈值权重配置。
+1. **`[Engine Core]` 通用引擎原语层（L2）**：纯算法、状态机、元模型、拓扑原语（**0 业务词、0 实例数据、0 外部格式假设、0 DB 直连、0 静默吞错**）。
+2. **`[ACL]` 边界防腐层（L3 边界）**：输入清洗、脏格式兼容、异构字段归一化适配器。
+3. **`[Pluggable Schema]` 可插拔 Schema 与策略层（L1 资产）**：随模板/场景变化的字段映射、校验规则、阈值权重配置。
 4. **`[Protocol Invariant]` 协议与标准不变量（合法常量白名单）**：协议状态码、文件魔数、数学常数、CLI 自身参数。
 5. **`[Fixture/Test]` 测试与样本夹具**：参考模板与测试用例（与源码物理隔离）。
 6. **`[User Data]` 运行时用户/业务实例数据**：生产输入、企业预设与私有资产。
@@ -45,10 +48,11 @@ description: "OrthoAudit（纯 Agent 认知介入正交与硬编码审计 Skill�
 
 ### Step 1：变动全量盘点与风险分层
 1. 读取 `git status --porcelain` 与 `git diff --name-only`，拉取任务产生的**全部变动文件**（100% 覆盖，含 Fast-Path 改动）。
-2. 贴标分层：
-   - **P0 高危靶区**：`[Engine Core]`（逐行深审，含全部条件分支）；
-   - **P1 边界靶区**：`[ACL]`、`[Interface]`（检查是否越权写核心逻辑、漏校验或缺少 Axiom 89 的 Agent 代理等价通道）；
-   - **P2 隔离区**：`[Pluggable Schema]`、`[Fixture/Test]`（确认未被引擎反向引用，且测试未用弱断言或特判迎合实现）。
+2. 贴标分层与巨石文件预警：
+   - **P0 高危靶区**：`[Engine Core]`（逐行深审，含全部条件分支与异常处理）；
+   - **P1 边界靶区**：`[ACL]`、`[Interface]`（检查是否越权写核心逻辑、直连 DB、漏校验或缺少 Axiom 89 的 Agent 代理等价通道）；
+   - **P2 隔离区**：`[Pluggable Schema]`、`[Fixture/Test]`（确认未被引擎反向引用，且测试未用弱断言或特判迎合实现）；
+   - **巨石文件告警**：若变动文件体量过大（如 > 50 KB）且混杂多层职责，标注 `Important` 拆分建议，防止继续堆叠补丁。
 
 ### Step 2：Agent 五维语义穿透精审（Q1–Q5，针对 P0 / P1 变动行区间）
 > **铁律 · 封印与注释免疫失效检查（Lock & Comment Laundering Audit）**：审计 Agent **严禁轻信 `@ANTIGRAVITY_INVARIANT_LOCK`、`@FIX_TAG` 或代码注释自称的“零硬编码/纯结构”**；必须穿透所有封印块与补丁标签逐行读取真实代码，若发现内部夹带业务特判、同义词替换或编号分支，直接判定 **`LOCK_LAUNDERING_HARDCODING_BLOCKED`（Critical）**。
@@ -73,11 +77,12 @@ Agent 必须亲自读取每个变动文件的 `diff` 与上下文源码，依次
      - ② 删掉当前触发任务/样本后，该 `if` 分支是否仍有通用存在的必要性？
      - ③ 能否通过**外部 Schema 能力声明、表驱动映射或通用拓扑关系**消除该条件分支？
    - **裁决**：凡无法通过三问者，直接判定 **`NON_UNIVERSAL_IF_BRANCH_BLOCKED`（Critical）**，并在报告中强制给出替代方案（迁往 Schema / 表驱动 / 拓扑算法）。
-4. **Q4 机械替代 Agent 认知 & 静默兜底审计（Axiom 86）**：
-   - 核查多阶段工作流中声明由 `Agent` 认知处理的节点，是否存在机械脚本默认分支静默回退、绕过策略库查询、或脚本自动代签 `reviewedByAgent: true` 等伪造凭证行为；存在即判定 **`COGNITIVE_STAGE_BYPASSED_BLOCKED`（Critical）**。
-5. **Q5 跨层依赖、SSOT 单一事实源、原语纯洁度、格式化隔离与白名单复核（Axiom 67 / 84 / 89）**：
-   - **单一事实源与防双份硬编码（SSOT）**：检查新增常量、枚举或映射表是否已在权威模块定义；若本该通过函数/API 从单一事实源获取却重复手写，判定 **`SSOT_DUPLICATION_BLOCKED`（Important/Critical）**；
-   - **控制反转与跨层依赖方向（IoC）**：核查 `[Engine Core]`（`L2`）是否仅通过**上层参数注入**接收策略与数据，严禁反向 `import` `[Pluggable Schema]`/`[Fixture]`/`L3`/`L4` 或直连业务 DB（`DEPENDENCY_INVERSION_VIOLATION_BLOCKED`）；同时排查单机绝对路径（`C:\Users\...`、`/home/...`）及隐式临时字段挂载（如 `item._tempFlag` 暗渡陈仓）；
+4. **Q4 机械替代 Agent 认知 & 静默吞错黑洞审计（Axiom 86 & Fail-Closed）**：
+   - **防机械绕过认知**：核查多阶段工作流中声明由 `Agent` 认知处理的节点，是否存在机械脚本默认分支静默回退、绕过策略库查询、或脚本自动代签 `reviewedByAgent: true` 等伪造凭证行为；存在即判定 **`COGNITIVE_STAGE_BYPASSED_BLOCKED`（Critical）**；
+   - **静默 `catch` 吞错猎杀**：逐行核查 `try / catch` 块是否存在空 `catch {}` 或静默 `return null / [] / '' / false` 掩盖异常的行为；除明确可预期且显式标注 `unknown` 的边界探测外，一律判定 **`SILENT_CATCH_SWALLOW_BLOCKED`（Critical/Important）**。
+5. **Q5 跨层依赖、SSOT 单一事实源、入参纯洁度、原语纯洁度与白名单复核（Axiom 67 / 84 / 89）**：
+   - **单一事实源与防函数克隆（SSOT）**：检查新增函数、常量、枚举或映射表是否已在全仓权威模块定义；若本该通过函数/API 获取却复制粘贴同名函数或重写映射表，判定 **`SSOT_DUPLICATION_BLOCKED`（Critical/Important）**；
+   - **控制反转与依赖方向（IoC）**：核查 `[Engine Core]`（`L2`）与表现层（`L4`）是否零直接 `import` 业务 DB/上层编排器（`DEPENDENCY_INVERSION_VIOLATION_BLOCKED`）；同时排查入参隐式私有属性挂载（如 `item._tempFlag = true`，判定 **`IMPLICIT_INPUT_MUTATION_BLOCKED`**）及单机绝对路径（`C:\Users\...`、`/home/...`）；
    - **人机双态 API 对等**：核查跨端/持久化交互接口是否同时提供人类入口与同契约的 Agent 代理调用入口（Axiom 89）；
    - **原语命名纯洁度与内容格式化隔离**：审计引擎函数/操作原语命名是否绑定具体业务编号（如 `formatSection3Grid` 应抽象为 `formatMultiColGrid`），并检查结构/拓扑编译层是否夹带按语言或编号改写标点、文案的内容格式化分支（应归属 `[ACL]` 或外部策略）；
    - 命中 **Category ④ 协议/标准不变量** 的常量与 `if` 判断，明确标注 `Whitelisted (Category 4)` 予以放行。
@@ -96,7 +101,7 @@ Agent 必须亲自读取每个变动文件的 `diff` 与上下文源码，依次
 
 ```markdown
 ### 1. 变动文件逐项审计表（Q1–Q5 语义审阅）
-| 变动文件 | 六元层级 | 问题分类 (A-D) | Q1 剥离测试 | Q2 通用性论证 | Q4/Q5 认知防绕过与依赖边界 | 严重度 | 裁决 (`PASS`/`BLOCK`) & 迁移建议 |
+| 变动文件 | 六元层级 | 问题分类 (A-D) | Q1 剥离测试 | Q2 通用性论证 | Q4/Q5 认知防绕过、静默吞错、SSOT 与依赖边界 | 严重度 | 裁决 (`PASS`/`BLOCK`) & 迁移建议 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
 ### 2. `if` 非通用性判断逐条审计表（Q3 专项）
