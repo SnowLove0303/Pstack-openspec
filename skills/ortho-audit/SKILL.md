@@ -51,28 +51,33 @@ description: "OrthoAudit（纯 Agent 认知介入正交与硬编码审计 Skill�
    - **P2 隔离区**：`[Pluggable Schema]`、`[Fixture/Test]`（确认未被引擎反向引用，且测试未用弱断言或特判迎合实现）。
 
 ### Step 2：Agent 五维语义穿透精审（Q1–Q5，针对 P0 / P1 变动行区间）
+> **铁律 · 封印与注释免疫失效检查（Lock & Comment Laundering Audit）**：审计 Agent **严禁轻信 `@ANTIGRAVITY_INVARIANT_LOCK`、`@FIX_TAG` 或代码注释自称的“零硬编码/纯结构”**；必须穿透所有封印块与补丁标签逐行读取真实代码，若发现内部夹带业务特判、同义词替换或编号分支，直接判定 **`LOCK_LAUNDERING_HARDCODING_BLOCKED`（Critical）**。
+
 Agent 必须亲自读取每个变动文件的 `diff` 与上下文源码，依次完成**通用性五问**：
 
 1. **Q1 剥离测试（De-Fixture Test）**：
-   - 把本次参考的样本/标准文件/具体任务从世界上删掉，这段代码里的字段名、实体词、正则、固定清单、行号或格式假设还成立吗？不成立 ➔ **Critical 阻断**。
+   - 把本次参考的样本/标准文件/具体任务从世界上删掉，这段代码里的字段名、实体词、同义词替换正则、固定保护清单或格式假设还成立吗？不成立 ➔ **Critical 阻断**。
 2. **Q2 Class A–D 归类与 Axiom 85 四维通用性论证复核**：
    - 属于 Class A/B 却写进 `[Engine Core]` ➔ **Critical 阻断**；
    - 核查施工方是否提供了完整的四维通用性论证（情境剥离成立性、不可外部化理由、通用不变量、$\ge 2$ 正交场景）；缺失论证或存在放宽通用校验/隐蔽旁路等凑过行为 ➔ **`UNIVERSALITY_JUSTIFICATION_MISSING_BLOCKED` / `CONTEXT_FITTING_HACK_BLOCKED`（Critical）**。
 3. **Q3 `if` 非通用性判断专项审计（逐条审讯所有新增/修改条件分支）**：
-   - 提取 `git diff` 中每一处新增或修改的 `if`、`else if`、`switch` 与三元表达式 `? :`，逐条检查是否命中以下 **4 类非通用分支**：
-     1. **显式特判字面量**：`if (name === '...')`、`if (text.includes('特定词'))`、`if (section === 2)`、`if (rowIdx === 3)`；
-     2. **隐式情境特征/魔数凑过**：表面无业务词但绑定特定样本特征的组合判断（如 `if (lines.length > 5 && hasColon)`、`if (isSpecialLayout)`、`if (indent === 480 && !hasPrefix)`），剥离当前样本后无法从通用元模型解释其阈值或组合来源；
-     3. **穷举式分支链**：$\ge 2$ 个 `else if` 或多分支枚举未收口为表驱动（`Map`/注册表）、拓扑推导或外部可插拔 Schema；
-     4. **旁路绕过与兜底屏蔽**：`if (!strict) return fallback`、`if (skipValidation)`、`if (err) return defaultVal` 等放宽通用不变量或绕过前置校验的开关。
+   - 提取 `git diff` 中每一处新增或修改的 `if`、`else if`、`switch` 与三元表达式 `? :`，逐条检查是否命中以下 **6 类非通用分支**：
+     1. **显式特判字面量**：`if (name === '...')`、`if (text.includes('特定词'))`、`if (rowIdx === 3)`；
+     2. **编号/位置锚定分支（Index/Section-ID Hardcoding）**：`if (section === N)`、`if (stepIndex === K)`、`if (lang === 'xx' && id === N)` 等依赖固定编号的特殊分支，未改由外部 Schema 的 `capabilities` / `layoutType` / `strategy` 驱动；
+     3. **伪能力驱动 + 静默后门兜底（Fake Capability Fallback）**：`hasCapability || hardcodedFallback` 形态的混合条件表达式（前半句看似通用能力驱动，后半句暗藏具体编号或正则兜底）；缺失 Schema 能力必须显式报错，禁止在引擎层静默兜底；
+     4. **隐式情境特征/魔数凑过**：表面无业务词但绑定特定样本特征的组合判断（如 `if (lines.length > 5 && hasColon)`、`if (indent === 480 && !hasPrefix)`），剥离当前样本后无法从通用元模型解释其阈值或组合来源；
+     5. **穷举式分支链**：$\ge 2$ 个 `else if` 或多分支枚举未收口为表驱动（`Map`/注册表）、拓扑推导或外部可插拔 Schema；
+     6. **旁路绕过与兜底屏蔽**：`if (!strict) return fallback`、`if (skipValidation)`、`if (err) return defaultVal` 等放宽通用不变量或绕过前置校验的开关。
    - **每条 `if` 必答三问**：
-     - ① 该条件判断的是**通用结构/数学/协议不变量**（如空值检查、类型守卫、标准状态码），还是绑定了具体场景特征？
+     - ① 该条件判断的是**通用结构/数学/协议不变量**（如空值检查、类型守卫、标准状态码），还是绑定了具体场景特征或固定编号？
      - ② 删掉当前触发任务/样本后，该 `if` 分支是否仍有通用存在的必要性？
-     - ③ 能否通过**外部 Schema 配置、表驱动映射或通用拓扑关系**消除该条件分支？
+     - ③ 能否通过**外部 Schema 能力声明、表驱动映射或通用拓扑关系**消除该条件分支？
    - **裁决**：凡无法通过三问者，直接判定 **`NON_UNIVERSAL_IF_BRANCH_BLOCKED`（Critical）**，并在报告中强制给出替代方案（迁往 Schema / 表驱动 / 拓扑算法）。
 4. **Q4 机械替代 Agent 认知 & 静默兜底审计（Axiom 86）**：
    - 核查多阶段工作流中声明由 `Agent` 认知处理的节点，是否存在机械脚本默认分支静默回退、绕过策略库查询、或脚本自动代签 `reviewedByAgent: true` 等伪造凭证行为；存在即判定 **`COGNITIVE_STAGE_BYPASSED_BLOCKED`（Critical）**。
-5. **Q5 跨层依赖、宿主路径耦合与白名单复核（Axiom 67 / 84 / 89）**：
+5. **Q5 跨层依赖、原语纯洁度、格式化隔离与白名单复核（Axiom 67 / 84 / 89）**：
    - 检查是否存在 `[Engine Core]` 反向 `import` `[Pluggable Schema]`/`[Fixture]`、单机绝对路径（`C:\Users\...`、`/home/...`）或未留 Agent 代理等价通道的纯人工阻塞；
+   - **原语命名纯洁度与内容格式化隔离**：审计引擎函数/操作原语命名是否绑定具体业务编号（如 `formatSection3Grid` 应抽象为 `formatMultiColGrid`），并检查结构/拓扑编译层是否夹带按语言或编号改写标点、文案的内容格式化分支（应归属 `[ACL]` 或外部策略）；
    - 命中 **Category ④ 协议/标准不变量** 的常量与 `if` 判断，明确标注 `Whitelisted (Category 4)` 予以放行。
 
 ### Step 3：去先验样本异构证伪探针 & 真物参照对齐（Zero-Source-Diff & Parity）
