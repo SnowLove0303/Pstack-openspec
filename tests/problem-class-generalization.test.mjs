@@ -11,6 +11,7 @@ import {
   scanForStaticDataEmbedding,
   validateGeneralizationEvidence,
   validateUniversalityJustification,
+  validateWorkflowErrorMutationGate,
 } from '../scripts/check-anti-hardcoding.mjs';
 
 const REPO_ROOT = process.cwd();
@@ -262,4 +263,32 @@ test('validateUniversalityJustification enforces 4-dim proof, rejects Fast-Path 
   });
   assert.equal(validProof.valid, true);
   assert.equal(validProof.violations.length, 0);
+});
+
+test('validateWorkflowErrorMutationGate blocks unauthorized generic source patches during workflow execution', () => {
+  const blocked = validateWorkflowErrorMutationGate({
+    isWorkflowExecution: true,
+    mutatedGenericSourceFiles: ['src/generic-engine.js'],
+    userConfirmedUniversalAnalysis: false,
+    universalAnalysisSummary: '',
+  });
+  assert.equal(blocked.valid, false);
+  assert.ok(
+    blocked.violations.some((v) => v.code === 'UNAUTHORIZED_WORKFLOW_SOURCE_PATCH_BLOCKED')
+  );
+
+  const noMutation = validateWorkflowErrorMutationGate({
+    isWorkflowExecution: true,
+    mutatedGenericSourceFiles: [],
+    userConfirmedUniversalAnalysis: false,
+  });
+  assert.equal(noMutation.valid, true);
+
+  const approved = validateWorkflowErrorMutationGate({
+    isWorkflowExecution: true,
+    mutatedGenericSourceFiles: ['src/generic-engine.js'],
+    userConfirmedUniversalAnalysis: true,
+    universalAnalysisSummary: 'Class D universal primitive gap confirmed by user after halting on error.',
+  });
+  assert.equal(approved.valid, true);
 });

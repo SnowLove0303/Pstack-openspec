@@ -958,6 +958,10 @@
    - **人机交互优先 (`HUMAN_FIRST_ERGONOMICS`)**：工具与协作流程的信息呈现、参数定义与卡点交互必须以真实人类用户体验为基准，保证人类随时可理解、可接管；
    - **Agent 代理等价通道 (`AGENT_PROXY_PARITY`)**：凡流程中要求人上传数据、填写参数或做出阶段判断的节点，开发时须同步提供语义 1:1 对等的程序化通道（API / CLI / MCP / 结构化中间产物），使 Agent 可代替用户正规提交而无需绕过系统或硬改底层；
    - **同一契约校验与主体留痕 (`SAME_CONTRACT_CLEAR_PROVENANCE`)**：Agent 代理操作须经过与人类操作完全相同的业务校验与状态机门禁，并显式记录操作主体（`human` / `agent_proxy`）。
+90. **工作流遇错强停与通用性分析门禁公理 (`WORKFLOW_ERROR_HARD_STOP_&_UNIVERSAL_ANALYSIS_GATE_AXIOM`)**：
+   - **遇错强停源码只读锁 (`ZERO_EDIT_AFTER_ERROR_LOCK`)**：在执行通用工作流期间发生任何报错或异常时，通用源码立即进入只读锁，严禁 Agent 顺手修改通用源代码重跑以凑过当前任务；
+   - **先跟用户做通用性分析 (`UNIVERSAL_ANALYSIS_BEFORE_ANY_PATCH`)**：遇错后必须立刻停手，向用户呈报《报错通用性分析》（报错归属 Class A–D / 通用性影响 / 可选方案），未经用户明确确认批准，绝对禁止修改任何通用源码；
+   - **无授权源码改动拦截 (`UNAUTHORIZED_WORKFLOW_SOURCE_PATCH_BLOCKED`)**：工作流执行期产生的任何通用源码 `git diff` 若缺少用户确认的通用性分析记录，L2 守卫直接阻断交付。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

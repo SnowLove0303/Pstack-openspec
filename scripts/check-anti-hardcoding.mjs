@@ -138,6 +138,41 @@ export function validateUniversalityJustification(proof) {
 }
 
 /**
+ * Enforces hard-stop read-only lock on generic source code when a workflow
+ * execution encounters an error (Axiom 90). Any generic source mutation during
+ * workflow execution requires prior user-confirmed universal analysis.
+ */
+export function validateWorkflowErrorMutationGate(record) {
+  const violations = [];
+  if (!record || typeof record !== 'object') {
+    violations.push({
+      code: 'UNAUTHORIZED_WORKFLOW_SOURCE_PATCH_BLOCKED',
+      message: 'Workflow error mutation gate record must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  const mutatedFiles = Array.isArray(record.mutatedGenericSourceFiles)
+    ? record.mutatedGenericSourceFiles.map((f) => String(f || '').trim()).filter(Boolean)
+    : [];
+
+  if (record.isWorkflowExecution === true && mutatedFiles.length > 0) {
+    const summary = String(record.universalAnalysisSummary || '').trim();
+    if (record.userConfirmedUniversalAnalysis !== true || !summary) {
+      violations.push({
+        code: 'UNAUTHORIZED_WORKFLOW_SOURCE_PATCH_BLOCKED',
+        message: `Generic source files [${mutatedFiles.join(', ')}] cannot be modified during workflow execution without halting for user-confirmed universal analysis.`,
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
+/**
  * Classifies whether a proposed modification is allowed in engine source code
  * based on Problem Class (A/B/C/D) and System Content Category.
  */
