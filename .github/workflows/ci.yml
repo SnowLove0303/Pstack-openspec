@@ -12,7 +12,11 @@ on:
 
 jobs:
   guards-and-tests:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,7 +26,11 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@1.13.1
+
       - name: Run L2 static guards
+        shell: bash
         env:
           PSTACK_UPSTREAM_DIR: ${{ github.workspace }}/bundle/pstack-upstream
         run: |
@@ -33,6 +41,7 @@ jobs:
           npm run guard:pstack-sync
 
       - name: Run core adapter & hub test suites
+        shell: bash
         run: |
           node --test \
             scripts/tests/gemini-adapter.test.mjs \

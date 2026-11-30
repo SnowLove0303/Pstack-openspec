@@ -1773,20 +1773,29 @@ test('handoff capsule creation incorporates Gemini route metadata deterministica
   assert.equal(capsule.execution.taskSource, 'OpenSpec tasks.md');
 });
 
-test('powershell installer deploys orbitstack-gemini adapter and writes GEMINI.md pointer', () => {
+test('cross-platform installer deploys orbitstack-gemini adapter and writes GEMINI.md pointer', () => {
   const tempDir = mkdtempSync(path.join(tmpdir(), 'gemini-installer-test-'));
-  const installScript = path.join(repoRoot, 'scripts/install-to-harness.ps1');
+  const isWin = process.platform === 'win32';
+  const installScript = path.join(
+    repoRoot,
+    isWin ? 'scripts/install-to-harness.ps1' : 'scripts/install-to-harness.sh'
+  );
 
   try {
-    const result = spawnSync('powershell.exe', [
-      '-NoProfile',
-      '-ExecutionPolicy', 'Bypass',
-      '-Command', `& '${installScript}' -SkillLocation gemini -TargetDir '${tempDir}'`
-    ], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-    });
-    assert.equal(result.status, 0, `Installer failed: ${result.stderr || result.stdout}`);
+    const result = isWin
+      ? spawnSync('powershell.exe', [
+          '-NoProfile',
+          '-ExecutionPolicy', 'Bypass',
+          '-Command', `& '${installScript}' -SkillLocation gemini -TargetDir '${tempDir}'`
+        ], {
+          cwd: repoRoot,
+          encoding: 'utf8',
+        })
+      : spawnSync('bash', [installScript, tempDir, '--skills', 'gemini'], {
+          cwd: repoRoot,
+          encoding: 'utf8',
+        });
+    assert.equal(result.status, 0, `Installer failed: ${result.stderr || result.stdout || result.error?.message}`);
 
     const installedAdapter = path.join(tempDir, '.gemini/skills/orbitstack-pstack-openspec/SKILL.md');
     assert.ok(existsSync(installedAdapter), 'orbitstack-gemini must be installed to .gemini/skills');
