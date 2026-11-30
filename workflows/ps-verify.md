@@ -9,5 +9,5 @@ description: "Ps-openspec Step 4–5 终审归档：两阶双轨审计、1:1 双
    - 对照 OpenSpec `specs/` 执行 1:1 双向核销清算，核验所有源码及相关内容改动均附带完整四维通用性论证与 $\ge 2$ 正交场景 `[Measured]` 实测证据；
    - 存在参考标准物时必须直读最终真实产物并逐项比对（禁止仅凭脚本退出码 0 交差）；
    - 多阶段工作流须附带《工作流阶段执行路由凭证表》，确认所有 `Agent` 认知阶段均无机械代劳或伪造签名（高争议任务按需触发 `/interrogate`）。
-3. **问题任务终局确认**：若为问题类任务，附带《问题清单逐项审计对照确认表》并跑通 `check-issue-clearance.mjs` / `check-problem-ledger-ruling.mjs`，显式提请用户逐项确认。
+3. **问题任务终局确认与项目记忆沉淀（Axiom 88）**：若为问题类或用户质疑/愤怒触发的任务，必须附带《问题清单逐项审计对照确认表》（含通用 `Why` 根因、防再发措施与逐项检查实测情况），跑通 `check-issue-clearance.mjs` / `check-problem-ledger-ruling.mjs` / `check-problem-brainstorm.mjs`，并将本次教训与防线持久化沉淀为**项目记忆**，显式提请用户逐项确认。
 4. **归档与下沉**：运行 `openspec validate --all --strict`，将高频纠偏下沉为 L1/L2 守卫或按需 Skill。

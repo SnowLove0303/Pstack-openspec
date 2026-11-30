@@ -168,6 +168,58 @@ export function validateAgentStageExecutionProof(proof) {
   };
 }
 
+/**
+ * Validates that user questions, challenges, or frustration signals are escalated as
+ * systemic universal issues with Why root cause, recurrence prevention, itemized
+ * audit checks, and persisted project memory (Axiom 88).
+ */
+export function validateChallengeEscalationAndMemory(record) {
+  const violations = [];
+  if (!record || typeof record !== 'object') {
+    violations.push({
+      code: 'SYSTEMIC_WHY_OR_AUDIT_MISSING_BLOCKED',
+      message: 'Challenge escalation record must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  if (!String(record.whyRootCause || '').trim()) {
+    violations.push({
+      code: 'SYSTEMIC_WHY_OR_AUDIT_MISSING_BLOCKED',
+      message: 'Must provide universal whyRootCause analysis explaining why the issue occurred.',
+    });
+  }
+
+  if (!String(record.recurrencePrevention || '').trim()) {
+    violations.push({
+      code: 'SYSTEMIC_WHY_OR_AUDIT_MISSING_BLOCKED',
+      message: 'Must specify concrete structural recurrencePrevention measures.',
+    });
+  }
+
+  const audits = Array.isArray(record.itemizedAuditResults)
+    ? record.itemizedAuditResults.map((a) => String(a || '').trim()).filter(Boolean)
+    : [];
+  if (audits.length === 0) {
+    violations.push({
+      code: 'SYSTEMIC_WHY_OR_AUDIT_MISSING_BLOCKED',
+      message: 'Must report itemizedAuditResults verifying each problem and analogous site.',
+    });
+  }
+
+  if (record.projectMemoryPersisted !== true || !String(record.projectMemoryPath || '').trim()) {
+    violations.push({
+      code: 'PROJECT_MEMORY_PERSISTENCE_MISSING_BLOCKED',
+      message: 'Must persist root cause, universal guard, and audit checklist into project memory.',
+    });
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function runCli() {
   const repoRoot = process.cwd();
   const mirrorPaths = [

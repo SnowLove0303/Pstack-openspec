@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { validateAgentStageExecutionProof } from '../scripts/check-problem-brainstorm.mjs';
+import {
+  validateAgentStageExecutionProof,
+  validateChallengeEscalationAndMemory,
+} from '../scripts/check-problem-brainstorm.mjs';
 
 test('validateAgentStageExecutionProof blocks mechanical script bypass and forged signatures on Agent-owned stages', () => {
   const bypassed = validateAgentStageExecutionProof({
@@ -60,6 +63,33 @@ test('validateAgentStageExecutionProof passes when Agent-owned stage, problem le
     referenceParitySummary: 'Directly inspected final XML/output against reference standard; all sections match.',
     isProblemTask: true,
     issueLedgerIds: ['ISSUE-01', 'ISSUE-02'],
+  });
+  assert.equal(valid.valid, true);
+  assert.equal(valid.violations.length, 0);
+});
+
+test('validateChallengeEscalationAndMemory blocks missing Why, recurrence prevention, itemized audit, or project memory', () => {
+  const missing = validateChallengeEscalationAndMemory({
+    whyRootCause: '',
+    recurrencePrevention: '',
+    itemizedAuditResults: [],
+    projectMemoryPersisted: false,
+    projectMemoryPath: '',
+  });
+  assert.equal(missing.valid, false);
+  assert.ok(
+    missing.violations.some((v) => v.code === 'SYSTEMIC_WHY_OR_AUDIT_MISSING_BLOCKED')
+  );
+  assert.ok(
+    missing.violations.some((v) => v.code === 'PROJECT_MEMORY_PERSISTENCE_MISSING_BLOCKED')
+  );
+
+  const valid = validateChallengeEscalationAndMemory({
+    whyRootCause: 'Agent treated challenge as isolated symptom instead of checking universal control plane',
+    recurrencePrevention: 'Added Axiom 88 + L2 guard validateChallengeEscalationAndMemory',
+    itemizedAuditResults: ['ISSUE-01: verified PASS', 'Sibling site: verified PASS'],
+    projectMemoryPersisted: true,
+    projectMemoryPath: 'docs/project-memory.md',
   });
   assert.equal(valid.valid, true);
   assert.equal(valid.violations.length, 0);
