@@ -75,8 +75,10 @@ Agent 必须亲自读取每个变动文件的 `diff` 与上下文源码，依次
    - **裁决**：凡无法通过三问者，直接判定 **`NON_UNIVERSAL_IF_BRANCH_BLOCKED`（Critical）**，并在报告中强制给出替代方案（迁往 Schema / 表驱动 / 拓扑算法）。
 4. **Q4 机械替代 Agent 认知 & 静默兜底审计（Axiom 86）**：
    - 核查多阶段工作流中声明由 `Agent` 认知处理的节点，是否存在机械脚本默认分支静默回退、绕过策略库查询、或脚本自动代签 `reviewedByAgent: true` 等伪造凭证行为；存在即判定 **`COGNITIVE_STAGE_BYPASSED_BLOCKED`（Critical）**。
-5. **Q5 跨层依赖、原语纯洁度、格式化隔离与白名单复核（Axiom 67 / 84 / 89）**：
-   - 检查是否存在 `[Engine Core]` 反向 `import` `[Pluggable Schema]`/`[Fixture]`、单机绝对路径（`C:\Users\...`、`/home/...`）或未留 Agent 代理等价通道的纯人工阻塞；
+5. **Q5 跨层依赖、SSOT 单一事实源、原语纯洁度、格式化隔离与白名单复核（Axiom 67 / 84 / 89）**：
+   - **单一事实源与防双份硬编码（SSOT）**：检查新增常量、枚举或映射表是否已在权威模块定义；若本该通过函数/API 从单一事实源获取却重复手写，判定 **`SSOT_DUPLICATION_BLOCKED`（Important/Critical）**；
+   - **控制反转与跨层依赖方向（IoC）**：核查 `[Engine Core]`（`L2`）是否仅通过**上层参数注入**接收策略与数据，严禁反向 `import` `[Pluggable Schema]`/`[Fixture]`/`L3`/`L4` 或直连业务 DB（`DEPENDENCY_INVERSION_VIOLATION_BLOCKED`）；同时排查单机绝对路径（`C:\Users\...`、`/home/...`）及隐式临时字段挂载（如 `item._tempFlag` 暗渡陈仓）；
+   - **人机双态 API 对等**：核查跨端/持久化交互接口是否同时提供人类入口与同契约的 Agent 代理调用入口（Axiom 89）；
    - **原语命名纯洁度与内容格式化隔离**：审计引擎函数/操作原语命名是否绑定具体业务编号（如 `formatSection3Grid` 应抽象为 `formatMultiColGrid`），并检查结构/拓扑编译层是否夹带按语言或编号改写标点、文案的内容格式化分支（应归属 `[ACL]` 或外部策略）；
    - 命中 **Category ④ 协议/标准不变量** 的常量与 `if` 判断，明确标注 `Whitelisted (Category 4)` 予以放行。
 
