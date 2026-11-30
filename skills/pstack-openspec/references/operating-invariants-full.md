@@ -947,6 +947,9 @@
    - **Agent 专属阶段防机械绕过锁 (`AGENT_STAGE_NO_MECHANICAL_BYPASS_MANDATE`)**：凡工作流或 SOP 声明由 Agent 认知处理的阶段（`Agent-Owned Cognitive Stage`），严禁以机械脚本的默认回退（Silent Fallback）、批量自动填充或一键直通流水线跳过；下游消费必须校验真实 Agent 认知介入凭证（含策略来源锚点与具体认知修正项），严禁机械脚本自动代签认知完成标记，缺失凭证即 Fail-Closed 阻断（`COGNITIVE_STAGE_BYPASSED_BLOCKED`）；
    - **问题型任务零跳步与真物参照对齐门禁 (`PROBLEM_TASK_MANDATORY_LEDGER_&_REFERENCE_PARITY_GATE`)**：任何缺陷报告、产物不达标或返工指令均必须纳入 `[ISSUE-xx]` 原子台账并逐项核销；当存在用户提供的参考标准物或目标基准时，禁止仅凭脚本退出码 0 放行，Agent 必须亲自直读最终真实产物并与参考标准逐项比对（`REFERENCE_ARTIFACT_PARITY_MISSING_BLOCKED`）；
    - **工作流认知节点执行自证 (`WORKFLOW_COGNITIVE_NODE_EXECUTION_PROOF`)**：多阶段工作流交付时，必须附带《工作流阶段执行路由凭证表》，逐阶段明示实际读取的策略锚点、认知修正摘要与非代签执行方式。
+87. **新旧逻辑冲突业务确认公理 (`BUSINESS_PERSPECTIVE_CONFLICT_CONFIRMATION_AXIOM`)**：
+   - **冲突强制停等（含 Fast-Path 熔断）**：当新代码改动需求与系统既有业务逻辑、行为契约或保留分支存在冲突时，严禁任何 Agent（含 Fast-Path、Subagent、Swarm）擅自覆盖、删改或静默折中原有逻辑，必须立即暂停施工；
+   - **业务视角反馈三要素**：必须用业务语言向用户清晰反馈：① 新需求期望的业务结果；② 原有逻辑支撑的业务场景与受影响对象；③ 具体冲突点及可选裁定方案（保留旧逻辑 / 按条件共存分流 / 以新代旧），待用户明确裁定并留痕后方可继续。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：
