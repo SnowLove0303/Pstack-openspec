@@ -77,6 +77,66 @@ export function validateGeneralizationEvidence(record) {
   };
 }
 
+const CONTEXT_HACK_RATIONALE_RE = /(?:single-case\s+hack|task-specific\s+workaround|force-pass\s+current\s+task|临时绕过|强行通过当前|仅针对当前样本凑过)/i;
+
+/**
+ * Validates that every source/core-asset mutation (including Fast-Path) is backed by
+ * a complete 4-dimension universality justification (Axiom 85).
+ */
+export function validateUniversalityJustification(proof) {
+  const violations = [];
+  if (!proof || typeof proof !== 'object') {
+    violations.push({
+      code: 'UNIVERSALITY_JUSTIFICATION_MISSING_BLOCKED',
+      message: 'Universality justification must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  if (proof.fastPathExempt === true || proof.allowsContextHack === true) {
+    violations.push({
+      code: 'CONTEXT_FITTING_HACK_BLOCKED',
+      message: 'Fast-Path exemption or context-fitting hacks are forbidden for source mutations.',
+    });
+  }
+
+  const requiredFields = [
+    ['contextStrippingProof', 'context-stripping validity'],
+    ['nonExternalizableRationale', 'non-externalizability rationale'],
+    ['universalInvariant', 'universal invariant statement'],
+  ];
+
+  for (const [field, label] of requiredFields) {
+    const val = String(proof[field] || '').trim();
+    if (!val) {
+      violations.push({
+        code: 'UNIVERSALITY_JUSTIFICATION_MISSING_BLOCKED',
+        message: `Missing required universality justification field '${field}' (${label}).`,
+      });
+    } else if (CONTEXT_HACK_RATIONALE_RE.test(val)) {
+      violations.push({
+        code: 'CONTEXT_FITTING_HACK_BLOCKED',
+        message: `Field '${field}' indicates a context-fitting hack rather than a universal principle.`,
+      });
+    }
+  }
+
+  const variants = Array.isArray(proof.orthogonalVariants)
+    ? proof.orthogonalVariants.map((v) => String(v || '').trim()).filter(Boolean)
+    : [];
+  if (variants.length < 2) {
+    violations.push({
+      code: 'VARIANT_QUOTA_DEFICIT_BLOCKED',
+      message: `Expected at least 2 orthogonal verification variants beyond triggering context, got ${variants.length}.`,
+    });
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 /**
  * Classifies whether a proposed modification is allowed in engine source code
  * based on Problem Class (A/B/C/D) and System Content Category.

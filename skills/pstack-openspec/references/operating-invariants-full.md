@@ -936,6 +936,13 @@
      - 🟢 **允许修改源码**：Class D 核心机制原语升级或缺陷根治；Category ④ 协议/标准不变量及类型契约强化；为消除既有硬编码而抽象出的可插拔扩展点（Extension Point）；
      - 🔴 **禁止修改源码**：Class A 单实例/单模板特判适配；Class B 可由外部 Schema/配置解决的差异；`Invocation-Only` 任务篡改被调用程序内部逻辑；消费末端（Sink）掩盖上游非法状态；在引擎源码内嵌实例数据、实体清单或静态映射表（交叉索引 Axiom 27 / 34 / 35 / 78）；
    - **零先验数据泛化证明**：移除开发阶段参考过的原始输入后，在不修改一行核心引擎源码的前提下（`git diff == 0`），仅替换外部 Schema/输入即可直接处理异构新输入。
+85. **所有源码及相关内容改动前置通用性论证强制公理 (`MANDATORY_UNIVERSALITY_JUSTIFICATION_BEFORE_SOURCE_MUTATION_AXIOM` — "无通用性证明，禁动源码")**：
+   - **禁止情境凑过改码（Zero Context-Fitting Hacks）**：严禁任何 Agent（主 Agent、Subagent、Swarm Worker、Fast-Path 及跨 Harness 入口）为满足某个具体情境任务、特定报错或单一样本强行通过而修改源码及相关核心资产（包括但不限于：隐式放宽校验阈值、修改共享函数默认分支、增设服务单一场景的旁路开关/参数、屏蔽不变量断言等），违者触发 `CONTEXT_FITTING_HACK_BLOCKED`；
+   - **全量强制前置通用性论证（Proof-Before-Mutation Mandate）**：所有源码及相关内容的改动，动工前与核销时均须由 Agent 提交结构化**四维通用性论证**（不可因 Fast-Path 豁免），缺项即触发 `UNIVERSALITY_JUSTIFICATION_MISSING_BLOCKED`：
+     1. **情境剥离成立性（`contextStrippingProof`）**：彻底移除触发本次任务的特定实例、样本或上下文后，该改动在抽象问题域中是否依然成立且必要；
+     2. **不可外部化证明（`nonExternalizableRationale`）**：详细证明为何不能通过外部 Schema、配置、ACL 边界适配层、调用方传参或修正上游输入来解决，而必须修改共享源码；
+     3. **通用不变量与零特化措辞（`universalInvariant`）**：明确改动所确立或维护的跨场景通用契约，保证零任务特指词与零局部后门；
+     4. **正交场景验证（`orthogonalVariants`）**：除当前触发场景外，必须提供并验证至少 2 个无关/正交场景（含边界与负向输入）均成立且零回归。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

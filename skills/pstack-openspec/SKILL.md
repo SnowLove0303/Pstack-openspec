@@ -141,7 +141,7 @@ description: "OrbitStack (轨道工程体系): Lauren Tan (@poteto) 的 Pstack �
    ### 一、拟变更范围清单 (Proposed Scope)
    - 受影响文件路径与改动函数明细；
    - 拟变清单因果位置自证：所有拟变文件必须显式标注 [Root Source] / [State Transition] / [Consumer Sink] 因果角色。若拟变清单仅修改 [Consumer Sink] 而未修复或证明 [Root Source]，门禁直接触发 SINK_PATCHING_BLOCKED 熔断驳回，严禁开工；
-   - 通用性自证硬门禁：凡涉及底层通用程序的改动，必须自证具备参数化抽象且零单任务特判；试图通过局部硬编码迁就单步任务者，门禁直接触发 TASK_SPECIFIC_POLLUTION_BLOCKED 阻断；
+   - 通用性自证硬门禁（所有 Agent 强制，含 Fast-Path 不可豁免）：严禁为满足具体情境任务而改动源码强行通过；凡涉及源码及相关内容改动，动工前必须提交四维通用性论证（情境剥离成立性、不可外部化证明、通用不变量声明、$\ge 2$ 个正交场景验证），未通过论证者门禁直接触发 `UNIVERSALITY_JUSTIFICATION_MISSING_BLOCKED` / `CONTEXT_FITTING_HACK_BLOCKED` 阻断；
    - tasks.md 原子化条目与可执行验证命令。
 
    ### 二、保持现状承诺清单 (Preserved Commitments)

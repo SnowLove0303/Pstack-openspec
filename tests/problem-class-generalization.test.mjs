@@ -10,6 +10,7 @@ import {
   scanCodeForSpecialCasing,
   scanForStaticDataEmbedding,
   validateGeneralizationEvidence,
+  validateUniversalityJustification,
 } from '../scripts/check-anti-hardcoding.mjs';
 
 const REPO_ROOT = process.cwd();
@@ -220,4 +221,45 @@ test('auditFilesForHardcoding audits changed source files while exempting extern
   } finally {
     rmSync(tmpRoot, { recursive: true, force: true });
   }
+});
+
+test('validateUniversalityJustification enforces 4-dim proof, rejects Fast-Path exemption and context-fitting hacks', () => {
+  const missingProof = validateUniversalityJustification({
+    contextStrippingProof: '',
+    nonExternalizableRationale: 'Core parser invariant',
+    universalInvariant: 'Rejects malformed frames',
+    orthogonalVariants: ['v1', 'v2'],
+  });
+  assert.equal(missingProof.valid, false);
+  assert.ok(
+    missingProof.violations.some((v) => v.code === 'UNIVERSALITY_JUSTIFICATION_MISSING_BLOCKED')
+  );
+
+  const fastPathExempt = validateUniversalityJustification({
+    fastPathExempt: true,
+    contextStrippingProof: 'Still holds without sample',
+    nonExternalizableRationale: 'Core engine primitive',
+    universalInvariant: 'Deterministic state transition',
+    orthogonalVariants: ['v1', 'v2'],
+  });
+  assert.equal(fastPathExempt.valid, false);
+  assert.ok(fastPathExempt.violations.some((v) => v.code === 'CONTEXT_FITTING_HACK_BLOCKED'));
+
+  const hackRationale = validateUniversalityJustification({
+    contextStrippingProof: '仅针对当前样本凑过',
+    nonExternalizableRationale: 'Need quick fix',
+    universalInvariant: 'Relax threshold',
+    orthogonalVariants: ['v1', 'v2'],
+  });
+  assert.equal(hackRationale.valid, false);
+  assert.ok(hackRationale.violations.some((v) => v.code === 'CONTEXT_FITTING_HACK_BLOCKED'));
+
+  const validProof = validateUniversalityJustification({
+    contextStrippingProof: 'Abstract state-machine guard remains required independent of any single ticket',
+    nonExternalizableRationale: 'Enforces engine-level invariant that cannot be delegated to external schema',
+    universalInvariant: 'All source mutations require 4-dim universality proof before execution',
+    orthogonalVariants: ['normal-feature-mutation', 'fast-path-single-file-edit', 'subagent-dispatch'],
+  });
+  assert.equal(validProof.valid, true);
+  assert.equal(validProof.violations.length, 0);
 });
