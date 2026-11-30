@@ -943,6 +943,10 @@
      2. **不可外部化证明（`nonExternalizableRationale`）**：详细证明为何不能通过外部 Schema、配置、ACL 边界适配层、调用方传参或修正上游输入来解决，而必须修改共享源码；
      3. **通用不变量与零特化措辞（`universalInvariant`）**：明确改动所确立或维护的跨场景通用契约，保证零任务特指词与零局部后门；
      4. **正交场景验证（`orthogonalVariants`）**：除当前触发场景外，必须提供并验证至少 2 个无关/正交场景（含边界与负向输入）均成立且零回归。
+86. **Agent 阶段防机械绕过与问题真物参照对齐公理 (`AGENT_STAGE_NO_BYPASS_&_PROBLEM_REFERENCE_PARITY_AXIOM`)**：
+   - **Agent 专属阶段防机械绕过锁 (`AGENT_STAGE_NO_MECHANICAL_BYPASS_MANDATE`)**：凡工作流或 SOP 声明由 Agent 认知处理的阶段（`Agent-Owned Cognitive Stage`），严禁以机械脚本的默认回退（Silent Fallback）、批量自动填充或一键直通流水线跳过；下游消费必须校验真实 Agent 认知介入凭证（含策略来源锚点与具体认知修正项），严禁机械脚本自动代签认知完成标记，缺失凭证即 Fail-Closed 阻断（`COGNITIVE_STAGE_BYPASSED_BLOCKED`）；
+   - **问题型任务零跳步与真物参照对齐门禁 (`PROBLEM_TASK_MANDATORY_LEDGER_&_REFERENCE_PARITY_GATE`)**：任何缺陷报告、产物不达标或返工指令均必须纳入 `[ISSUE-xx]` 原子台账并逐项核销；当存在用户提供的参考标准物或目标基准时，禁止仅凭脚本退出码 0 放行，Agent 必须亲自直读最终真实产物并与参考标准逐项比对（`REFERENCE_ARTIFACT_PARITY_MISSING_BLOCKED`）；
+   - **工作流认知节点执行自证 (`WORKFLOW_COGNITIVE_NODE_EXECUTION_PROOF`)**：多阶段工作流交付时，必须附带《工作流阶段执行路由凭证表》，逐阶段明示实际读取的策略锚点、认知修正摘要与非代签执行方式。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

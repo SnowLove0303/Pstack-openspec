@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// @PROTOCOL_INVARIANT_ALLOWLIST
 export const AXIOM_79_REQUIRED_TOKENS = [
   'SYSTEMIC_PROBLEM_BRAINSTORM_&_STRUCTURAL_PREVENTION_AXIOM',
   'POTETO_CORRECT_FOUR_TIER_ESCALATION_ROUTE',
@@ -84,6 +85,81 @@ export function validateProblemBrainstormRecord(record) {
       code: 'BRAINSTORM_LAYER_SKIPPED_BLOCKED',
       message: 'Two or more consecutive failures sharing a premise require explicit premise falsification (attack-the-premise).',
     });
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
+/**
+ * Validates that Agent-owned workflow stages were not bypassed by deterministic scripts
+ * or forged review flags, problem feedback entered the atomic issue ledger, and
+ * reference-artifact parity was directly inspected on the real final output (Axiom 86).
+ */
+export function validateAgentStageExecutionProof(proof) {
+  const violations = [];
+  if (!proof || typeof proof !== 'object') {
+    violations.push({
+      code: 'COGNITIVE_STAGE_BYPASSED_BLOCKED',
+      message: 'Workflow execution proof must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  const stages = Array.isArray(proof.stages) ? proof.stages : [];
+  const agentStages = stages.filter((s) => String(s?.owner || '').toLowerCase() === 'agent');
+  if (agentStages.length === 0 && proof.requiresAgentStage === true) {
+    violations.push({
+      code: 'COGNITIVE_STAGE_BYPASSED_BLOCKED',
+      message: 'Workflow requires at least one Agent-owned stage record.',
+    });
+  }
+
+  for (const stage of agentStages) {
+    const stageName = String(stage.stageName || 'unnamed-stage');
+    const mode = String(stage.executionMode || '').toLowerCase();
+    const anchors = Array.isArray(stage.strategyAnchors)
+      ? stage.strategyAnchors.map((a) => String(a || '').trim()).filter(Boolean)
+      : [];
+    const mods = Array.isArray(stage.cognitiveModifications)
+      ? stage.cognitiveModifications.map((m) => String(m || '').trim()).filter(Boolean)
+      : [];
+
+    if (
+      mode !== 'agent_cognitive' ||
+      stage.scriptForgedSignature === true ||
+      anchors.length === 0 ||
+      mods.length === 0
+    ) {
+      violations.push({
+        code: 'COGNITIVE_STAGE_BYPASSED_BLOCKED',
+        message: `Agent-owned stage '${stageName}' cannot be bypassed by script defaults, forged flags, or zero-anchor/zero-modification execution.`,
+      });
+    }
+  }
+
+  if (proof.hasReferenceStandard === true) {
+    const summary = String(proof.referenceParitySummary || '').trim();
+    if (proof.directOutputInspected !== true || !summary) {
+      violations.push({
+        code: 'REFERENCE_ARTIFACT_PARITY_MISSING_BLOCKED',
+        message: 'When a reference standard exists, agent must directly inspect the final output and record parity evidence.',
+      });
+    }
+  }
+
+  if (proof.isProblemTask === true) {
+    const issues = Array.isArray(proof.issueLedgerIds)
+      ? proof.issueLedgerIds.map((id) => String(id || '').trim()).filter(Boolean)
+      : [];
+    if (issues.length === 0) {
+      violations.push({
+        code: 'PROBLEM_LEDGER_BYPASSED_BLOCKED',
+        message: 'Problem tasks must record atomic [ISSUE-xx] ledger IDs instead of bypassing problem-task tracking.',
+      });
+    }
   }
 
   return {
