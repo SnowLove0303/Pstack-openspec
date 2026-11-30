@@ -93,4 +93,5 @@
 
 1. **OpenSpec Gate 2 立法**：在 `design.md` 中显式完成 **三元分账**（`Engine Primitives` / `Pluggable Schema` / `Sample Fixtures`）与 **L0–L4 / Class A–D** 归属判定。
 2. **Step 3 单焦点施工**：严格遵守源码修改红绿灯边界，禁止 Class A/B 越界修改 L2 源码。
-3. **Step 4–5 终审**：先跑 `/mech-audit`（机械硬编码与依赖守卫），再由独立 Agent 执行 `/ortho-audit`（纯 Agent 语义三问 + 零源码改动异构探针），确保通用核心层长期保持零腐化。
+3. **Step 4–5 终审**：先跑 `/mech-audit`（机械硬编码与依赖守卫），再由独立 Agent 执行 `/ortho-audit`（纯 Agent 语义五问 + 零源码改动异构探针），确保通用核心层长期保持零腐化。
+4. **模块间契约通信**：跨模块取数与单一事实源规范见配套文档 [inter-module-contract-ssot.md](inter-module-contract-ssot.md)。
