@@ -954,6 +954,10 @@
    - **质疑/愤怒即系统性信号**：只要用户提出问题、表达质疑或流露愤怒，Agent 必须判定为大概率存在通用性/系统性缺陷（而非单一孤立问题），严禁仅修单点或口头敷衍；
    - **通用性追因（Why）与防再发根治**：必须从通用性角度深度追问“为什么会发生（`whyRootCause`）”，横向排查同类隐患并切实落地防再发结构化措施（L1/L2/流程），杜绝相似问题再次发生（`SYSTEMIC_WHY_OR_AUDIT_MISSING_BLOCKED`）；
    - **逐项检查审计与项目记忆沉淀**：交付前必须出具所有原子问题及同类排查点的逐项检查审计情况，并将本次根因、通用防线与审计要点持久化沉淀为**项目记忆**资产（`PROJECT_MEMORY_PERSISTENCE_MISSING_BLOCKED`）。
+89. **人机交互优先与 Agent 代理等价设计公理 (`HUMAN_FIRST_&_AGENT_PROXY_PARITY_DESIGN_AXIOM`)**：
+   - **人机交互优先 (`HUMAN_FIRST_ERGONOMICS`)**：工具与协作流程的信息呈现、参数定义与卡点交互必须以真实人类用户体验为基准，保证人类随时可理解、可接管；
+   - **Agent 代理等价通道 (`AGENT_PROXY_PARITY`)**：凡流程中要求人上传数据、填写参数或做出阶段判断的节点，开发时须同步提供语义 1:1 对等的程序化通道（API / CLI / MCP / 结构化中间产物），使 Agent 可代替用户正规提交而无需绕过系统或硬改底层；
+   - **同一契约校验与主体留痕 (`SAME_CONTRACT_CLEAR_PROVENANCE`)**：Agent 代理操作须经过与人类操作完全相同的业务校验与状态机门禁，并显式记录操作主体（`human` / `agent_proxy`）。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：
