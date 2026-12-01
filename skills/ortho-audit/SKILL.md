@@ -42,12 +42,15 @@ description: "OrthoAudit（纯 Agent 认知介入正交与架构缺陷审计 Ski
 
 ## 二、五步纯 Agent 深度审计执行流
 
-### Step 0：交接与裁执物理隔离
+### Step 0：交接、裁执物理隔离与新鲜度基准锁
 - 审计 Agent 禁止由施工 Agent 兼任。
 - 仅接收 **① 原始需求/Specs 契约与参考标准物**、**② 变动文件与 `git diff`**、**③ 仓库读取权限**；屏蔽施工者的自我总结，防止确认偏差。
+- **审计新鲜度锁（Audit Freshness Lock）**：审计开始时记录当前 `git HEAD` 与工作区状态作为基准快照；若 `APPROVED` 后又发生任何源码编辑（除纯文档/测试输入数据外），原裁决自动失效（**`AUDIT_STALE_AFTER_EDIT_BLOCKED`**），交付前必须对新增 `diff` 重新审计。
 
-### Step 1：变动全量盘点与风险分层
-1. 读取 `git status --porcelain` 与 `git diff --name-only`，拉取任务产生的**全部变动文件**（100% 覆盖，含 Fast-Path 改动）。
+### Step 1：双模式全调用链盘点与风险分层
+1. **显式定界模式（禁自选缩水）**：
+   - **增量模式**：读取 `git status --porcelain` 与 `git diff --name-only`，除变动文件外，还必须拉取其**直接上游 Producer（入参构造/适配层）与直接下游 Consumer（校验/输出层）**。
+   - **全量/强效模式**：从生产运行入口沿真实调用链（`import`/动态路由）全量展开，**严禁审计 Agent 擅自“剔除遗留/兼容/适配模块”**；任何未被零引用证明（dead-code proof）证实不可达的在役文件均须纳入，无证明剔除或遗漏调用链直接判定 **`CALL_CHAIN_SCOPE_OMISSION_BLOCKED`（Critical）**。
 2. 贴标分层与巨石文件预警：
    - **P0 高危靶区**：`[Engine Core]`（逐行深审，含全部条件分支与异常处理）；
    - **P1 边界靶区**：`[ACL]`、`[Interface]`（检查是否越权写核心逻辑、直连 DB、漏校验或缺少 Axiom 89 的 Agent 代理等价通道）；
@@ -69,7 +72,7 @@ Agent 必须亲自读取每个变动文件的 `diff` 与上下文源码，依次
      1. **显式特判字面量**：`if (name === '...')`、`if (text.includes('特定词'))`、`if (rowIdx === 3)`；
      2. **编号/位置锚定分支（Index/Section-ID Hardcoding）**：`if (section === N)`、`if (stepIndex === K)`、`if (lang === 'xx' && id === N)` 等依赖固定编号的特殊分支，未改由外部 Schema 的 `capabilities` / `layoutType` / `strategy` 驱动；
      3. **伪能力驱动 + 静默后门兜底（Fake Capability Fallback）**：`hasCapability || hardcodedFallback` 形态的混合条件表达式（前半句看似通用能力驱动，后半句暗藏具体编号或正则兜底）；缺失 Schema 能力必须显式报错，禁止在引擎层静默兜底；
-     4. **隐式情境特征/魔数凑过**：表面无业务词但绑定特定样本特征的组合判断（如 `if (lines.length > 5 && hasColon)`、`if (indent === 480 && !hasPrefix)`），剥离当前样本后无法从通用元模型解释其阈值或组合来源；
+     4. **隐式情境特征/魔数凑过与启发式政策替代（Heuristic Policy Substitution）**：表面无业务词但绑定特定样本特征或用标点/长度/行数等表面启发式替代词表在通用层替用户做角色/策略裁决（如 `endsWith(':') && len <= 45`、`lines.length > 5 && hasColon`、`indent === 480 && !hasPrefix`），未由 L1 策略表或权威物理锚点承担；命中即判定 **`HEURISTIC_POLICY_SUBSTITUTION_BLOCKED`（Critical）**；
      5. **穷举式分支链**：$\ge 2$ 个 `else if` 或多分支枚举未收口为表驱动（`Map`/注册表）、拓扑推导或外部可插拔 Schema；
      6. **旁路绕过与兜底屏蔽**：`if (!strict) return fallback`、`if (skipValidation)`、`if (err) return defaultVal` 等放宽通用不变量或绕过前置校验的开关。
    - **每条 `if` 必答三问**：
@@ -79,6 +82,7 @@ Agent 必须亲自读取每个变动文件的 `diff` 与上下文源码，依次
    - **裁决**：凡无法通过三问者，直接判定 **`NON_UNIVERSAL_IF_BRANCH_BLOCKED`（Critical）**，并在报告中强制给出替代方案（迁往 Schema / 表驱动 / 拓扑算法）。
 4. **Q4 机械替代 Agent 认知 & 静默吞错黑洞审计（Axiom 86 & Fail-Closed）**：
    - **防机械绕过认知**：核查多阶段工作流中声明由 `Agent` 认知处理的节点，是否存在机械脚本默认分支静默回退、绕过策略库查询、或脚本自动代签 `reviewedByAgent: true` 等伪造凭证行为；存在即判定 **`COGNITIVE_STAGE_BYPASSED_BLOCKED`（Critical）**；
+   - **校验独立性与防启发式共谋（Verifier Independence）**：核查机械审计器/测试校验器是否复制了与实现层同源的表面启发式猜测（而非锚定独立的 L1 Schema、物理标准或参考真物）；存在循环共谋即判定 **`VERIFIER_HEURISTIC_ECHO_BLOCKED`（Critical）**；
    - **静默 `catch` 吞错猎杀**：逐行核查 `try / catch` 块是否存在空 `catch {}` 或静默 `return null / [] / '' / false` 掩盖异常的行为；除明确可预期且显式标注 `unknown` 的边界探测外，一律判定 **`SILENT_CATCH_SWALLOW_BLOCKED`（Critical/Important）**。
 5. **Q5 跨层依赖、SSOT 单一事实源、入参纯洁度、原语纯洁度与白名单复核（Axiom 67 / 84 / 89）**：
    - **单一事实源与防函数克隆（SSOT）**：检查新增函数、常量、枚举或映射表是否已在全仓权威模块定义；若本该通过函数/API 获取却复制粘贴同名函数或重写映射表，判定 **`SSOT_DUPLICATION_BLOCKED`（Critical/Important）**；
@@ -89,7 +93,8 @@ Agent 必须亲自读取每个变动文件的 `diff` 与上下文源码，依次
 
 ### Step 3：去先验样本异构证伪探针 & 真物参照对齐（Zero-Source-Diff & Parity）
 1. **异构探针（Zero-Source-Diff Probe）**：针对解析、转换、拓扑构建等通用能力改动，构造或推演至少 **2 组结构异构的脱敏变体**（改字段名、换层级、增删列、变边界值），验证在 `[Engine Core]` 源码 `git diff == 0` 前提下仅替换外部 Schema 或输入即可跑通。
-2. **真物参照对齐（Axiom 86）**：若任务存在用户指定的参考标准物或目标产物，审计 Agent 必须**亲自直读最终真实产物**与参考标准逐项比对，禁止仅凭脚本退出码 0 放行。
+2. **双向对抗反例探针（Bidirectional Counter-Example Probes）**：对 Step 2 拟保留的每一条条件/规则分支，必须同时构造一组**“表面特征命中但语义非此（防误判 FP）”**与一组**“语义是此但表面特征缺失（防漏判 FN）”**的对抗反例；任一反例击穿即判定该条件不可作为通用规则。
+3. **真物参照对齐（Axiom 86）**：若任务存在用户指定的参考标准物或目标产物，审计 Agent 必须**亲自直读最终真实产物**与参考标准逐项比对，禁止仅凭脚本退出码 0 放行。
 
 ### Step 4：结构化裁决与反盲从闭环
 1. **严禁空洞放行**：禁止仅输出“LGTM / 无问题”，必须完整输出下方三张强制审计表，按 `Critical / Important / Minor` 分级并绑定精确 `file:line` 锚点与重构落点。
@@ -108,8 +113,10 @@ Agent 必须亲自读取每个变动文件的 `diff` 与上下文源码，依次
 | 位置 (`file:line`) | `if / switch / ? :` 条件表达式 | 触发动机 / 疑似绑定情境 | 通用性三问判定（不变量 / 去样本成立 / 可Schema或拓扑替代） | 裁决 (`PASS` / `NON_UNIVERSAL_IF_BRANCH_BLOCKED`) & 重构方案 |
 | :--- | :--- | :--- | :--- | :--- |
 
-### 3. 去先验样本异构探针 & 真物对齐记录
+### 3. 去先验样本异构探针、双向反例 & 真物对齐记录
+- 审计定界模式（`incremental` / `full-chain`）及基准快照（`HEAD` + 工作区状态）：...
 - 异构变体（≥2 组）验证过程：...
+- 双向对抗反例探针（每条保留条件至少 1 组 FP + 1 组 FN）：...
 - 核心引擎源码 `git diff` 是否为 0：`YES / NO`
 - 参考标准物直读对齐结果（若适用）：...
 

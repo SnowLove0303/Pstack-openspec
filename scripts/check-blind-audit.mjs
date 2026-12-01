@@ -63,6 +63,71 @@ export function validateBlindAuditTrail(trail) {
     });
   }
 
+  if (trail.orthoAuditSnapshot !== undefined) {
+    const snapRes = validateOrthoAuditSnapshot(trail.orthoAuditSnapshot);
+    violations.push(...snapRes.violations);
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
+/**
+ * Validates OrthoAudit snapshot metadata for:
+ * - Explicit call-chain scope mode ('incremental' | 'full-chain') & zero silent module exclusions
+ * - Freshness lock against post-audit source edits (auditedHead vs currentHead, dirtySourceFilesAfterAudit)
+ * - Bidirectional adversarial counter-example probes (FP + FN) for retained conditions
+ */
+export function validateOrthoAuditSnapshot(snapshot) {
+  const violations = [];
+  if (!snapshot || typeof snapshot !== 'object') {
+    violations.push({
+      code: 'INVALID_ORTHO_SNAPSHOT',
+      message: 'orthoAuditSnapshot must be an object when provided.',
+    });
+    return { valid: false, violations };
+  }
+
+  if (!['incremental', 'full-chain'].includes(snapshot.scopeMode)) {
+    violations.push({
+      code: 'CALL_CHAIN_SCOPE_OMISSION_BLOCKED',
+      message: `OrthoAudit scopeMode must be 'incremental' or 'full-chain' (got '${snapshot.scopeMode}').`,
+    });
+  }
+
+  if (Array.isArray(snapshot.excludedModules)) {
+    for (const ex of snapshot.excludedModules) {
+      const hasZeroRef = typeof ex?.zeroRefProof === 'string' && ex.zeroRefProof.trim().length > 0;
+      if (!hasZeroRef && ex?.userApproved !== true) {
+        violations.push({
+          code: 'CALL_CHAIN_SCOPE_OMISSION_BLOCKED',
+          message: `Module '${ex?.module || 'unknown'}' excluded without zeroRefProof or explicit userApproved=true.`,
+        });
+      }
+    }
+  }
+
+  if (!snapshot.auditedHead || (snapshot.currentHead && snapshot.currentHead !== snapshot.auditedHead) || Number(snapshot.dirtySourceFilesAfterAudit || 0) > 0) {
+    violations.push({
+      code: 'AUDIT_STALE_AFTER_EDIT_BLOCKED',
+      message: `OrthoAudit verdict is stale (auditedHead=${snapshot.auditedHead}, currentHead=${snapshot.currentHead}, dirtySourceFilesAfterAudit=${snapshot.dirtySourceFilesAfterAudit || 0}).`,
+    });
+  }
+
+  if (Number(snapshot.retainedConditionCount || 0) > 0) {
+    const probes = snapshot.bidirectionalProbes || {};
+    const hasFp = Array.isArray(probes.falsePositiveProbes) && probes.falsePositiveProbes.length > 0;
+    const hasFn = Array.isArray(probes.falseNegativeProbes) && probes.falseNegativeProbes.length > 0;
+    if (!hasFp || !hasFn) {
+      violations.push({
+        code: 'BIDIRECTIONAL_PROBE_MISSING_BLOCKED',
+        message: 'Retained conditions require both falsePositiveProbes and falseNegativeProbes.',
+      });
+    }
+  }
+
   return {
     valid: violations.length === 0,
     violations,
