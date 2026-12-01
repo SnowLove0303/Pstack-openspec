@@ -128,6 +128,56 @@ export function validateOrthoAuditSnapshot(snapshot) {
     }
   }
 
+  if (Array.isArray(snapshot.scopedFiles)) {
+    const auditedSet = new Set(Array.isArray(snapshot.auditedFiles) ? snapshot.auditedFiles : []);
+    const approvedExcluded = new Set(
+      (Array.isArray(snapshot.excludedModules) ? snapshot.excludedModules : [])
+        .filter((ex) => (typeof ex?.zeroRefProof === 'string' && ex.zeroRefProof.trim().length > 0) || ex?.userApproved === true)
+        .map((ex) => ex.module)
+    );
+    for (const scopedFile of snapshot.scopedFiles) {
+      if (!auditedSet.has(scopedFile) && !approvedExcluded.has(scopedFile)) {
+        violations.push({
+          code: 'FILE_GRANULARITY_OMISSION_BLOCKED',
+          message: `Scoped file '${scopedFile}' was omitted from auditedFiles (file-by-file audit required).`,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(snapshot.fileSegments)) {
+    for (const entry of snapshot.fileSegments) {
+      const file = entry?.file || 'unknown';
+      const totalLines = Number(entry?.totalLines);
+      const segments = Array.isArray(entry?.segments) ? [...entry.segments] : [];
+      if (!Number.isInteger(totalLines) || totalLines < 1 || segments.length === 0) {
+        violations.push({
+          code: 'CODE_SEGMENT_GAP_BLOCKED',
+          message: `File '${file}' must provide valid totalLines (>= 1) and non-empty contiguous segments.`,
+        });
+        continue;
+      }
+      segments.sort((a, b) => Number(a?.startLine) - Number(b?.startLine));
+      let expectedStart = 1;
+      let contiguous = true;
+      for (const seg of segments) {
+        const s = Number(seg?.startLine);
+        const e = Number(seg?.endLine);
+        if (!Number.isInteger(s) || !Number.isInteger(e) || s !== expectedStart || e < s) {
+          contiguous = false;
+          break;
+        }
+        expectedStart = e + 1;
+      }
+      if (!contiguous || expectedStart - 1 !== totalLines) {
+        violations.push({
+          code: 'CODE_SEGMENT_GAP_BLOCKED',
+          message: `File '${file}' has uncovered, overlapping, or gapped code segments (expected 1..${totalLines}).`,
+        });
+      }
+    }
+  }
+
   return {
     valid: violations.length === 0,
     violations,

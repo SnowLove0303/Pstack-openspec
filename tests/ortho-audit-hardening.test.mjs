@@ -83,4 +83,68 @@ describe('OrthoAudit Call-Chain Scope, Freshness Lock & Bidirectional Probes', (
     assert.equal(staleTrailRes.valid, false);
     assert.ok(staleTrailRes.violations.some((v) => v.code === 'AUDIT_STALE_AFTER_EDIT_BLOCKED'));
   });
+
+  it('blocks file-level omission when scopedFiles has a file absent from auditedFiles ([ISSUE-01])', () => {
+    const res = validateOrthoAuditSnapshot({
+      scopeMode: 'incremental',
+      auditedHead: 'abc1234',
+      currentHead: 'abc1234',
+      dirtySourceFilesAfterAudit: 0,
+      scopedFiles: ['src/a.js', 'src/b.js'],
+      auditedFiles: ['src/a.js'],
+    });
+    assert.equal(res.valid, false);
+    assert.ok(res.violations.some((v) => v.code === 'FILE_GRANULARITY_OMISSION_BLOCKED'));
+  });
+
+  it('blocks code segment gaps or uncovered line ranges in fileSegments ([ISSUE-02])', () => {
+    const res = validateOrthoAuditSnapshot({
+      scopeMode: 'incremental',
+      auditedHead: 'abc1234',
+      currentHead: 'abc1234',
+      dirtySourceFilesAfterAudit: 0,
+      scopedFiles: ['src/a.js'],
+      auditedFiles: ['src/a.js'],
+      fileSegments: [
+        {
+          file: 'src/a.js',
+          totalLines: 100,
+          segments: [
+            { startLine: 1, endLine: 40 },
+            { startLine: 61, endLine: 100 },
+          ],
+        },
+      ],
+    });
+    assert.equal(res.valid, false);
+    assert.ok(res.violations.some((v) => v.code === 'CODE_SEGMENT_GAP_BLOCKED'));
+  });
+
+  it('passes when all scopedFiles are audited and fileSegments cover 1..totalLines contiguously', () => {
+    const res = validateOrthoAuditSnapshot({
+      scopeMode: 'full-chain',
+      auditedHead: 'abc1234',
+      currentHead: 'abc1234',
+      dirtySourceFilesAfterAudit: 0,
+      scopedFiles: ['src/a.js', 'src/b.js'],
+      auditedFiles: ['src/a.js', 'src/b.js'],
+      fileSegments: [
+        {
+          file: 'src/a.js',
+          totalLines: 100,
+          segments: [
+            { startLine: 1, endLine: 45 },
+            { startLine: 46, endLine: 100 },
+          ],
+        },
+        {
+          file: 'src/b.js',
+          totalLines: 50,
+          segments: [{ startLine: 1, endLine: 50 }],
+        },
+      ],
+    });
+    assert.equal(res.valid, true);
+    assert.equal(res.violations.length, 0);
+  });
 });
