@@ -968,6 +968,9 @@
 92. **方案构建具象示例举证公理 (`EXAMPLE_DRIVEN_CONCRETE_PROPOSAL_STANDARD_AXIOM`)**：
    - **先人话与例子，后技术落点**：构建任何任务方案与 Gate 2 呈报时，必须尽量**举例说明**（输入 ➔ 判定 ➔ 输出），严禁只给纯抽象规则或内部变量术语；
    - **三类必选示例**：方案须至少覆盖① **典型正例（Before ➔ After）**、② **跨场景异构例**（证明通用性）、③ **边界/反例**（明确不触发或拦截条件），方具备请求批准动工的资格。
+93. **Ps-openspec 维护跨 Harness 有效约束力评估公理 (`HARNESS_ENFORCEMENT_REALISM_BEFORE_RULE_CHANGE_AXIOM`)**：
+   - **严禁纯文本“纸面规则”**：每次对 `Ps-openspec` 规则、Skill、Workflow 或脚本进行新增或修改时，必须评估其在 Antigravity 及任意目标 Agent Harness 上能否真实约束 Agent 行为；
+   - **四维约束力必判**：必须明确① **入口可达性（`reachabilityPath`）**（常驻入口 / 必经 Workflow / 自动 Hook）、② **防绕过强度（`antiBypassLayer`）**（L1/L2/Workflow/Schema 硬抓手，严禁仅靠纯散文提示）、③ **跨 Harness 等价性（`crossHarnessMapping`）**、④ **可证伪验证（`falsifiableTest`）**；缺项或纯散文规则直接判定 **`HARNESS_ENFORCEMENT_UNVERIFIED_BLOCKED`**。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

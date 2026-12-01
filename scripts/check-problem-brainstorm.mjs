@@ -256,6 +256,60 @@ export function validateZeroGateBypass(record) {
   };
 }
 
+/**
+ * Validates that any Ps-openspec maintenance/rule change includes a realistic
+ * 4-dimension Harness Enforcement Assessment (Axiom 93), blocking paper-only prose rules.
+ */
+export function validateHarnessEnforcementAssessment(evidence) {
+  const violations = [];
+  if (!evidence || typeof evidence !== 'object') {
+    violations.push({
+      code: 'HARNESS_ENFORCEMENT_UNVERIFIED_BLOCKED',
+      message: 'Maintenance change requires a structured Harness Enforcement Assessment object.',
+    });
+    return { valid: false, violations };
+  }
+
+  const reachability = String(evidence.reachabilityPath || '').trim();
+  const antiBypass = String(evidence.antiBypassLayer || '').trim();
+  const crossHarness = String(evidence.crossHarnessMapping || '').trim();
+  const falsifiable = String(evidence.falsifiableTest || '').trim();
+
+  if (!reachability) {
+    violations.push({
+      code: 'HARNESS_ENFORCEMENT_UNVERIFIED_BLOCKED',
+      message: 'Missing reachabilityPath explaining how Antigravity/other harnesses load this constraint.',
+    });
+  }
+
+  const isProseOnly = !antiBypass || /^(?:prose|prose-only|doc|markdown|none)$/i.test(antiBypass);
+  if (isProseOnly) {
+    violations.push({
+      code: 'HARNESS_ENFORCEMENT_UNVERIFIED_BLOCKED',
+      message: `antiBypassLayer='${antiBypass || 'empty'}' is insufficient; must specify L1, L2, Workflow, Hook, or Schema enforcement.`,
+    });
+  }
+
+  if (!crossHarness) {
+    violations.push({
+      code: 'HARNESS_ENFORCEMENT_UNVERIFIED_BLOCKED',
+      message: 'Missing crossHarnessMapping for Antigravity and other agent harnesses.',
+    });
+  }
+
+  if (!falsifiable) {
+    violations.push({
+      code: 'HARNESS_ENFORCEMENT_UNVERIFIED_BLOCKED',
+      message: 'Missing falsifiableTest proving a non-compliant agent is intercepted.',
+    });
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function runCli() {
   const repoRoot = process.cwd();
   const mirrorPaths = [

@@ -105,3 +105,9 @@
    - **第一优先 → L2 机器脚本**（`scripts/check-*.mjs`）：能用静态扫描/JSON/AST 拦截的，直接固化为 0 Token 机检脚本（`GEMINI.md` 0 字节新增）；
    - **第二优先 → 按需 Skill / Reference**：仅特定领域生效的 SOP 写入 `ps-hub/skills/` 或本参考库；
    - **第三优先 → 原地压缩合并**：极少数跨所有会话的通用思维原则，经用户确认后原地提炼合并进 `GEMINI.md`（受 `guard:single-entry-hub` 8 KB 硬上限刚性约束）。
+5. **Harness 有效约束力四问（Antigravity / Any Harness Enforcement Check，Axiom 93）**：
+   每次修改 `Ps-openspec` 规则、Skill、Workflow 或守卫脚本时，提交前必须完成四维自检，严禁产出“只写了文档但运行时管不住 Agent”的纸面规则：
+   - **① 入口可达性（`reachabilityPath`）**：在 Antigravity 或其他目标 Harness 上，Agent 执行对应任务时通过哪条确定路径（常驻总控 / 必经 Workflow / 自动 Hook）必然加载到该约束？
+   - **② 防绕过强度（`antiBypassLayer`）**：若 Agent 忽略自然语言提示，是否有更硬的承载层（`L1` 架构边界、`L2` 机器脚本、`Workflow` 必选输出卡点或 `Schema` 校验）兜底拦截？
+   - **③ 跨 Harness 等价性（`crossHarnessMapping`）**：是否同步适配了其他 Harness（如 `AGENTS.md` / CLI 守卫 / 多端同步），避免只在单端生效？
+   - **④ 可证伪验证（`falsifiableTest`）**：能否给出一个“Agent 试图违背该约束时被真实拦截（非 0 退出码或阻断裁决）”的测试用例或对抗推演？
