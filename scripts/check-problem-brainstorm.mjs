@@ -220,6 +220,42 @@ export function validateChallengeEscalationAndMemory(record) {
   };
 }
 
+/**
+ * Validates that Ps-openspec Gate 1 and Gate 2 are never bypassed under any
+ * circumstances—including solution-design/planning tasks, refactors, fixes, or
+ * Fast-Path abuse. Only pure read-only investigation with zero writes is exempt (Axiom 91).
+ */
+export function validateZeroGateBypass(record) {
+  const violations = [];
+  if (!record || typeof record !== 'object') {
+    violations.push({
+      code: 'GATE_BYPASS_FORBIDDEN_BLOCKED',
+      message: 'Gate compliance record must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  const taskKind = String(record.taskKind || '').trim().toLowerCase();
+  const isPureReadOnlyInvestigation =
+    taskKind === 'investigation' && record.hasFileOrStateWrites !== true;
+
+  if (isPureReadOnlyInvestigation) {
+    return { valid: true, violations };
+  }
+
+  if (record.gateBypassed === true || record.gate1Confirmed !== true || record.gate2Approved !== true) {
+    violations.push({
+      code: 'GATE_BYPASS_FORBIDDEN_BLOCKED',
+      message: `Task kind '${taskKind || 'unknown'}' cannot bypass Ps-openspec Gate 1 or Gate 2 under any circumstances.`,
+    });
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function runCli() {
   const repoRoot = process.cwd();
   const mirrorPaths = [

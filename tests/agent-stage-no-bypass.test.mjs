@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   validateAgentStageExecutionProof,
   validateChallengeEscalationAndMemory,
+  validateZeroGateBypass,
 } from '../scripts/check-problem-brainstorm.mjs';
 
 test('validateAgentStageExecutionProof blocks mechanical script bypass and forged signatures on Agent-owned stages', () => {
@@ -93,4 +94,41 @@ test('validateChallengeEscalationAndMemory blocks missing Why, recurrence preven
   });
   assert.equal(valid.valid, true);
   assert.equal(valid.violations.length, 0);
+});
+
+test('validateZeroGateBypass blocks gate bypass for solution-design and mutations while allowing pure read-only investigation', () => {
+  const solutionBypass = validateZeroGateBypass({
+    taskKind: 'solution_design',
+    hasFileOrStateWrites: false,
+    gate1Confirmed: false,
+    gate2Approved: false,
+  });
+  assert.equal(solutionBypass.valid, false);
+  assert.ok(solutionBypass.violations.some((v) => v.code === 'GATE_BYPASS_FORBIDDEN_BLOCKED'));
+
+  const fastPathAbuse = validateZeroGateBypass({
+    taskKind: 'code_change',
+    hasFileOrStateWrites: true,
+    gateBypassed: true,
+    gate1Confirmed: true,
+    gate2Approved: false,
+  });
+  assert.equal(fastPathAbuse.valid, false);
+  assert.ok(fastPathAbuse.violations.some((v) => v.code === 'GATE_BYPASS_FORBIDDEN_BLOCKED'));
+
+  const readOnlyInvestigation = validateZeroGateBypass({
+    taskKind: 'investigation',
+    hasFileOrStateWrites: false,
+    gate1Confirmed: false,
+    gate2Approved: false,
+  });
+  assert.equal(readOnlyInvestigation.valid, true);
+
+  const gatedSolution = validateZeroGateBypass({
+    taskKind: 'solution_design',
+    hasFileOrStateWrites: true,
+    gate1Confirmed: true,
+    gate2Approved: true,
+  });
+  assert.equal(gatedSolution.valid, true);
 });

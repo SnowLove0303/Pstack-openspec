@@ -962,6 +962,9 @@
    - **遇错强停源码只读锁 (`ZERO_EDIT_AFTER_ERROR_LOCK`)**：在执行通用工作流期间发生任何报错或异常时，通用源码立即进入只读锁，严禁 Agent 顺手修改通用源代码重跑以凑过当前任务；
    - **先跟用户做通用性分析 (`UNIVERSAL_ANALYSIS_BEFORE_ANY_PATCH`)**：遇错后必须立刻停手，向用户呈报《报错通用性分析》（报错归属 Class A–D / 通用性影响 / 可选方案），未经用户明确确认批准，绝对禁止修改任何通用源码；
    - **无授权源码改动拦截 (`UNAUTHORIZED_WORKFLOW_SOURCE_PATCH_BLOCKED`)**：工作流执行期产生的任何通用源码 `git diff` 若缺少用户确认的通用性分析记录，L2 守卫直接阻断交付。
+91. **零门禁绕过与方案构建强制门禁公理 (`ZERO_GATE_BYPASS_&_MANDATORY_SOLUTION_GATE_AXIOM`)**：
+   - **构建方案强制走双门禁**：凡用户要求构建方案、设计架构或规划改造，必须严格遵循 `Ps-openspec` 门禁 1（1:1 RTM 立案确认）➔ Explore（只读探查）➔ 门禁 2（OpenSpec 四资产 + 四维通用性论证 + 双清单授权），严禁跳过门禁直接出方案落盘或动工；
+   - **严禁任意情况下绕过门禁 (`GATE_BYPASS_FORBIDDEN_BLOCKED`)**：任何开发、修改、重构、排错或方案构建任务，严禁以“小改动 / 紧急 / 仅出方案 / Fast-Path 滥用”等任何名义擅自绕过 `Ps-openspec` 门禁（唯一合法豁免仅限“纯只读问答 `Investigation`”且零写入）。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：
