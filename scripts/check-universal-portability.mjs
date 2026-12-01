@@ -109,6 +109,20 @@ export function scanContentForPortabilityViolations(content, filePath = '') {
         });
       }
     }
+
+    // Check for project code/config referencing thread/session directories (Axiom 94)
+    const isTestFile = /(?:^|[\\\/])tests[\\\/]/i.test(filePath) || /\.test\.mjs$/i.test(filePath);
+    if (!isTestFile) {
+      for (const tPattern of THREAD_DIR_PATTERNS) {
+        if (tPattern.test(line)) {
+          violations.push({
+            type: 'THREAD_DIR_PROJECT_ARTIFACT_BLOCKED',
+            line: lineNum,
+            text: trimmed,
+          });
+        }
+      }
+    }
   }
 
   return { violations, clean: violations.length === 0 };
@@ -219,11 +233,33 @@ export function validateProjectArtifactPlacement(entries = []) {
 
 /**
  * CLI execution entrypoint.
+ * Supports `--check-paths <p1,p2,...>` to validate project artifact placement (Axiom 94).
  */
-export function runUniversalPortabilityGuard() {
+export function runUniversalPortabilityGuard(argv = process.argv.slice(2)) {
   console.log('=== Universal Portability Static Guard (UNIVERSAL_PORTABILITY_GUARD_STANDARD) ===');
 
-  const result = checkUniversalPortability();
+  const checkPathsIdx = argv.indexOf('--check-paths');
+  if (checkPathsIdx !== -1) {
+    const rawList = argv[checkPathsIdx + 1] || '';
+    const entries = rawList
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => ({ path: p, projectScoped: true }));
+    const placement = validateProjectArtifactPlacement(entries);
+    if (!placement.valid) {
+      for (const v of placement.violations) {
+        console.error(`[FAIL] ${v.code}: ${v.message}`);
+      }
+      process.exit(1);
+    }
+    console.log(`[PASS] Project artifact placement verified for ${entries.length} path(s).`);
+    process.exit(0);
+  }
+
+  const scanDirIdx = argv.indexOf('--scan-dir');
+  const scanDir = scanDirIdx !== -1 && argv[scanDirIdx + 1] ? resolve(argv[scanDirIdx + 1]) : repoRoot;
+  const result = checkUniversalPortability({ scanDir });
 
   if (!result.passed) {
     console.error(`[FAIL] ${result.reason}`);

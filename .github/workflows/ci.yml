@@ -39,6 +39,8 @@ jobs:
           npm run guard:neutrality
           npm run guard:unslop
           npm run guard:pstack-sync
+          npm run guard:portability
+          npm run guard:maintenance
 
       - name: Run core adapter & hub test suites
         shell: bash
@@ -48,4 +50,8 @@ jobs:
             scripts/tests/sync-to-global.test.mjs \
             scripts/tests/pstack-handoff.test.mjs \
             scripts/tests/protected-invariants.test.mjs \
-            tests/single-entry-hub.test.mjs
+            tests/single-entry-hub.test.mjs \
+            tests/ortho-audit-hardening.test.mjs \
+            tests/harness-enforcement-assessment.test.mjs \
+            tests/file-governance-placement.test.mjs \
+            tests/cli-enforcement-e2e.test.mjs
