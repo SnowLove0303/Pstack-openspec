@@ -971,6 +971,9 @@
 93. **Ps-openspec 维护跨 Harness 有效约束力评估公理 (`HARNESS_ENFORCEMENT_REALISM_BEFORE_RULE_CHANGE_AXIOM`)**：
    - **严禁纯文本“纸面规则”**：每次对 `Ps-openspec` 规则、Skill、Workflow 或脚本进行新增或修改时，必须评估其在 Antigravity 及任意目标 Agent Harness 上能否真实约束 Agent 行为；
    - **四维约束力必判**：必须明确① **入口可达性（`reachabilityPath`）**（常驻入口 / 必经 Workflow / 自动 Hook）、② **防绕过强度（`antiBypassLayer`）**（L1/L2/Workflow/Schema 硬抓手，严禁仅靠纯散文提示）、③ **跨 Harness 等价性（`crossHarnessMapping`）**、④ **可证伪验证（`falsifiableTest`）**；缺项或纯散文规则直接判定 **`HARNESS_ENFORCEMENT_UNVERIFIED_BLOCKED`**。
+94. **项目产出文件归位与禁入线程目录公理 (`PROJECT_ARTIFACT_IN_REPO_ONLY_AXIOM`)**：
+   - **项目产出禁入线程目录**：凡与具体项目相关的产出文件（源码、脚本、审计/调研/设计报告、OpenSpec 资产、夹具与业务交付产物等），严禁存放在线程/会话文件夹（如 `.gemini/antigravity/brain/<conversation-id>/` 及其他 Harness 会话目录）下，必须收纳进目标项目文件夹内的规范位置（如 `docs/`、`scripts/`、`tests/`、`openspec/`、`output/`）；
+   - **纯临时会话物边界**：仅无项目归属或纯单轮推理用的一次性临时草稿可暂存于会话目录；一旦升级为项目资产，必须立即迁入项目目录并受 L2 路径守卫 `validateProjectArtifactPlacement`（`THREAD_DIR_PROJECT_ARTIFACT_BLOCKED`）校验。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

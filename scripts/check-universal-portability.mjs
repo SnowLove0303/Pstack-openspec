@@ -183,6 +183,41 @@ export function checkUniversalPortability({ scanDir = repoRoot } = {}) {
 }
 
 /**
+ * Thread/session directory patterns where project-related artifacts must NOT be stored (Axiom 94).
+ */
+export const THREAD_DIR_PATTERNS = [
+  /(?:^|[\\\/])\.gemini[\\\/]antigravity[\\\/]brain[\\\/][0-9a-f-]{8,}(?:[\\\/]|$)/i,
+  /(?:^|[\\\/])brain[\\\/][0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:[\\\/]|$)/i,
+  /(?:^|[\\\/])\.system_generated(?:[\\\/]|$)/i,
+  /(?:^|[\\\/])\.(?:codex|claude)[\\\/](?:sessions|projects)(?:[\\\/]|$)/i,
+];
+
+/**
+ * Validates that project-related artifacts are stored inside the project workspace
+ * and never inside conversation/thread directories (THREAD_DIR_PROJECT_ARTIFACT_BLOCKED).
+ *
+ * @param {Array<{ path: string, projectScoped?: boolean }>} entries
+ */
+export function validateProjectArtifactPlacement(entries = []) {
+  const violations = [];
+  for (const entry of entries) {
+    const filePath = String(entry?.path || '').trim();
+    if (!filePath || entry?.projectScoped === false) continue;
+    if (THREAD_DIR_PATTERNS.some((re) => re.test(filePath))) {
+      violations.push({
+        code: 'THREAD_DIR_PROJECT_ARTIFACT_BLOCKED',
+        path: filePath,
+        message: `Project-related artifact '${filePath}' must reside inside the project directory, never in a thread/session directory.`,
+      });
+    }
+  }
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
+/**
  * CLI execution entrypoint.
  */
 export function runUniversalPortabilityGuard() {
