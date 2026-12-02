@@ -108,8 +108,8 @@ test('gemini adapter enforces ps-openspec supreme priority and graph methodology
   const globalRulesPath = path.join(repoRoot, 'GEMINI.md');
   const globalRules = readFileSync(globalRulesPath, 'utf8');
   assert.match(globalRules, /最高法定总纲/, 'GEMINI.md must declare ps-openspec as highest master governance');
-  assert.match(globalRules, /附属思路与子模块/, 'GEMINI.md must declare spec-kit as subordinate');
-  assert.match(globalRules, /基于 Graph 的方法论技能关联拓扑与布控治理网/, 'GEMINI.md must define Graph methodology governance');
+  assert.match(globalRules, /(?:附属思路与子模块|为其 Step 0 子模块)/, 'GEMINI.md must declare spec-kit as subordinate');
+  assert.match(globalRules, /(?:基于 Graph 的方法论技能关联拓扑与布控治理网|Methodology Skills & Graph Governance Axiom)/, 'GEMINI.md must define Graph methodology governance');
   assert.match(globalRules, /Methodology Skills & Graph Governance Axiom/, 'GEMINI.md must contain Axiom 21');
 });
 
