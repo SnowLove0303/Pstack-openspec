@@ -37,8 +37,23 @@ Lauren Tan（@poteto）在 Pstack 中将常见的软件工程任务提炼为 20 
    - 是否包含现有报错或预期不符？ $\rightarrow$ 挂载 `bugfix` Playbook。
    - 是否需要改动架构或新增功能？ $\rightarrow$ 挂载 `feature` 或 `refactor` Playbook。
    - 是否需求模糊或仅需要技术方案？ $\rightarrow$ 分流至 Phase 1 挂载 `how` / `why` / `orchestrate`。
-2. **加载工程纪律 (Load Principles)**：
-   - 提取与该任务高度关联的 3~5 条 Pstack 核心原则，并在思考区中显式声明：“*本任务将严格受 [Reproduce First] 与 [Subtract Before You Add] 原则约束*”。
+2. **加载工程纪律与通用性门禁 (Load Principles & Generality Gate)**：
+   - 提取与该任务高度关联的 3~5 条 Pstack 核心原则，并读取 `pstack-openspec-route-map.json` 中对应剧本的 `generalityGate`；
+   - 动码前完成 **Class A–D 归属分流** 与 **Axiom 85 四维通用性论证**（严禁为单一样本在 L2 写特判）。
 3. **驱动 OpenSpec 执行**：
    - 调度 OpenSpec 生成规范的变更目录与双清单；
-   - 施工后自动串联 `/unslop` 与 `/interrogate` 进行终审。
+   - 施工后自动串联 `/unslop`、`/ortho-audit`（逐文件逐段深审）与 `/interrogate` 进行终审。
+
+---
+
+## 🛡️ 三、 Playbook × 通用性思想强制绑定矩阵
+
+> 所有剧本均须保持上游只读镜像纯洁性，并在对应阶段强制执行下述通用性约束：
+
+| 剧本类别 | 代表 Playbooks | 强制通用性约束（Mechanism vs. Policy/Data） | 分层与验证红线 |
+| :--- | :--- | :--- | :--- |
+| **缺陷排查与修复** | `bug-fix` | 先做 **Class A–D 分流**：Class A/B 留在 L1 Schema，Class C 关进 L3 ACL；禁止在 L2 核心写 `if (id === '...')` 或放宽通用校验凑过。 | 动码前过 Axiom 85 四维论证；修复后需过 $\ge 2$ 正交场景与零退化回归。 |
+| **新功能与迁移** | `feature`、`migration`、`figure-it-out` | **程序与数据正交**：不变的拓扑/状态机/原语入 L2，多变字段映射/规则权重入 L1 Schema；旧格式兼容隔离在 L3 ACL。 | `L2` 零业务词、零 DB 直连；迁移须先迁调用方再删旧路径。 |
+| **重构与性能优化** | `refactor`、`perf-issue`、`hillclimb` | **Subtract Before You Add**：将重复分支与枚举收敛为表驱动或 SSOT；性能优化禁写样本特判捷径，保持跨场景零方差。 | 保留 Category ④（协议/数学/魔数）白名单，禁为“假通用”过度拆碎标准常量。 |
+| **探查与需求重塑** | `investigation`、`how`、`why`、`reframe` | 只读溯源依赖方向（`L4 → L3 → L2 → L1`），在需求重写期即剥离不变机制与可变策略。 | 严禁越权改码；指出潜在 L2/L3 越层风险。 |
+| **质量审查与交付** | `unslop`、`interrogate`、`show-me-your-work` | 联合 `/ortho-audit` 执行**逐文件、逐段代码连续无盲区**审阅与 `if` 通用性三问，拦截启发式替代词表与静默吞错。 | 必须提供双向对抗反例（FP + FN）与零源码改动（`git diff == 0`）异构探针。 |

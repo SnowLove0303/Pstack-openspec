@@ -17,7 +17,8 @@
       "geminiModelTier": "pro",
       "verify": "Falsifiable phase predicates, independent review, and OpenSpec verification evidence",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     }
   ],
   "routes": [
@@ -32,7 +33,8 @@
       "geminiModelTier": "flash_lite",
       "verify": "cited source-backed answer; no files changed",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Read-only generality check: trace Class A-D boundaries, L0-L4 dependency direction, and Category 4 invariants without mutating source."
     },
     {
       "id": "bug-fix",
@@ -45,7 +47,8 @@
       "geminiModelTier": "flash",
       "verify": "repro before/after plus regression evidence",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Class A-D triage required before edit: keep Class A/B in L1 Schema and Class C in L3 ACL; L2 Core edits require Axiom 85 4D justification and zero hardcoded instance literals."
     },
     {
       "id": "perf-issue",
@@ -58,7 +61,8 @@
       "geminiModelTier": "pro",
       "verify": "same workload baseline and post-change measurement",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Optimize general algorithmic/structural bottlenecks in L2/L3 without hardcoding sample-specific shortcuts or degrading cross-scenario variance."
     },
     {
       "id": "hillclimb",
@@ -71,7 +75,8 @@
       "geminiModelTier": "pro",
       "verify": "comparable repeated measurements and threshold",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Retain only generalizable measured improvements that preserve cross-scenario zero variance and L1-L4 boundaries."
     },
     {
       "id": "runtime-forensics",
@@ -84,7 +89,8 @@
       "geminiModelTier": "flash_lite",
       "verify": "captured live runtime evidence",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Read-only generality check: trace Class A-D boundaries, L0-L4 dependency direction, and Category 4 invariants without mutating source."
     },
     {
       "id": "trace-forensics",
@@ -97,7 +103,8 @@
       "geminiModelTier": "flash_lite",
       "verify": "trace-derived evidence with caveats",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "feature",
@@ -110,7 +117,8 @@
       "geminiModelTier": "flash",
       "verify": "OpenSpec scenarios and public behavior tests",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "refactoring",
@@ -123,7 +131,8 @@
       "geminiModelTier": "flash",
       "verify": "behavior tests and exact diff scope",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "prototype",
@@ -136,7 +145,8 @@
       "geminiModelTier": "flash",
       "verify": "compare prototypes to named decision criteria",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "visual-parity",
@@ -149,7 +159,8 @@
       "geminiModelTier": "flash",
       "verify": "matched viewport screenshots and visual comparison",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "authoring-a-skill",
@@ -162,7 +173,8 @@
       "geminiModelTier": "flash",
       "verify": "frontmatter/structure checks and behavior cases",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "eval",
@@ -175,7 +187,8 @@
       "geminiModelTier": "pro",
       "verify": "rubric scores, sample cases, reproducible results",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "babysit",
@@ -188,7 +201,8 @@
       "geminiModelTier": "flash",
       "verify": "live PR, checks, and review-thread state",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "shipping",
@@ -201,7 +215,8 @@
       "geminiModelTier": "pro",
       "verify": "independent verdict and live remote heads",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "autonomous-run",
@@ -214,7 +229,8 @@
       "geminiModelTier": "flash",
       "verify": "predicate-specific checks and evidence",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "orchestrate",
@@ -227,7 +243,8 @@
       "geminiModelTier": "pro",
       "verify": "owner and verifier evidence per workstream",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "autopilot-full",
@@ -240,7 +257,8 @@
       "geminiModelTier": "pro",
       "verify": "independent verdict at every PR head plus remote merge state",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "autopilot-stack",
@@ -253,7 +271,8 @@
       "geminiModelTier": "flash",
       "verify": "every stack head verified and remote state checked",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "session-pickup",
@@ -266,7 +285,8 @@
       "geminiModelTier": "flash",
       "verify": "inspect current files/branch and rerun relevant checks",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "pause-safely",
@@ -279,7 +299,8 @@
       "geminiModelTier": "flash_lite",
       "verify": "handoff names root, change, branch, completed and pending tasks",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "multi-phase-plan",
@@ -292,7 +313,8 @@
       "geminiModelTier": "pro",
       "verify": "all plan sections and check-plan output",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "worktree-cleanup",
@@ -305,7 +327,8 @@
       "geminiModelTier": "flash_lite",
       "verify": "before/after worktree inventory",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     },
     {
       "id": "opening-a-pr",
@@ -318,7 +341,8 @@
       "geminiModelTier": "flash",
       "verify": "live PR URL, base/head, checks and scoped diff",
       "taskSource": "OpenSpec tasks.md",
-      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers"
+      "supportingSkills": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
+      "generalityGate": "Enforce Mechanism-vs-Policy/Data orthogonality: isolate L2 Core primitives from L1 Schema/DB and L3 ACL, pass Axiom 85 4D justification, and verify with >=2 orthogonal scenarios."
     }
   ],
   "companionSkills": [
@@ -332,5 +356,6 @@
       "geminiModelTier": "pro",
       "verify": "Verified citations only (UNVERIFIED_CITATION_BLOCKED) and ambiguity disambiguation options"
     }
-  ]
+  ],
+  "generalityPolicy": "All Playbook executions must enforce Mechanism-vs-Policy/Data orthogonality, Class A-D triage, L0-L4 boundary discipline, Axiom 85 4D universality justification before source mutation, and Category 4 protocol-invariant whitelist."
 }
