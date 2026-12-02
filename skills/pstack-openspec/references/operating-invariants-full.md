@@ -977,6 +977,11 @@
 95. **项目 `AGENTS.md` 前置固化与根源防硬编码公理 (`PROJECT_AGENTS_MD_&_ROOT_ANTI_HARDCODING_AXIOM`)**：
    - **项目 `AGENTS.md` 强制前置检查与生成**：任何线程进入具体项目执行非纯只读任务时，必须先检查项目根目录是否存在 `AGENTS.md`（同时兼容检查 `Agent.md` 避免重复/分裂）；若缺失，须依据项目实际目录结构生成标准 `AGENTS.md`（Antigravity/Codex 原生自动加载）；若已存在但缺少 L0–L4 分层规定与防硬编码红线，须增量补齐；
    - **根源防硬编码与分层铁律**：`GEMINI.md` 与项目 `AGENTS.md` 必须共同写死：**L1 承载数据/策略/映射，L2 通用核心严禁业务字面量、表面特征启发式猜测、DB 直连、跨模块函数克隆及静默 `catch {}`，L3 ACL 隔离脏数据**；Class A/B 禁改 L2 源码，Class C 止步 L3，仅 Class D 准入 L2；并由 `scripts/check-anti-hardcoding.mjs --check-project-agents` 提供 Exit Code 1 硬拦截。
+96. **高效批处理与零冗余执行公理 (`WORK_EFFICIENTLY_BATCHING_AXIOM` — `Work Efficiently`)**：
+   - **同轮全并发批处理**：每轮都会重传完整上下文，因此同一轮内所有互不依赖的搜索、读取、新建与编辑必须**并行发出**（严禁一轮仅一次调用）；
+   - **一次读够、禁重读未变内容**：在工具单次上限内尽量读取完整文件或大块连续区间（拟编辑时含文件顶部），严禁重复搜索或重读已知且未发生修改的内容；
+   - **Shell 合并与全量修错**：有依赖的命令行步骤用 `&&` 串联、独立检查用 `;` 合并在单条命令中完成；命令报错时先**一次性修完所有已报错误**再重跑；
+   - **高效不跳检、不空跑复测**：绝不允许以节省轮次为由跳过 `Ps-openspec` 门禁（Gate 1/Gate 2）或任何必需校验；反之，在无新改动时严禁重复运行已通过的测试或 Diff。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：
