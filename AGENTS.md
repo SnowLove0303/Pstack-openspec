@@ -39,6 +39,16 @@ Give each worker an isolated branch or worktree. The parent Agent is the only wr
 - A change to a protected behavior needs an explicit OpenSpec requirement that supersedes the old one and evidence that the replacement works. Keep archived records unchanged.
 - For a project with an official domain engine or controlled artifact pipeline, preserve that project's existing route and use it for its artifacts.
 
+## Extension 3: L0–L4 Layering & Anti-Hardcoding Invariants (Axiom 84 & Axiom 95)
+
+- **L0–L4 Layering**:
+  - `L0` Protocol/Standard Invariants (`Category 4` constants only).
+  - `L1` Pluggable Schema, Policies, and User Data (`openspec/`, `docs/pstack-openspec-route-map.json`, `skills/`, `workflows/`).
+  - `L2` Generic Engine & Guard Scripts (`scripts/check-*.mjs`): zero business/instance literals, zero surface-feature heuristic guessing, zero direct DB imports, zero cross-module function cloning, and zero silent `catch {}`.
+  - `L3` ACL / Boundary Normalization (`scripts/sync-to-global.mjs`, `scripts/install-to-harness.sh`).
+  - `L4` Interface / Presentation (`workflows/` slash commands).
+- **Class A–D Mutation Boundary**: Class A (instance-specific) and Class B (pluggable policy/mapping) MUST stay in `L1`; Class C (dirty input normalization) stops at `L3` ACL; only Class D (missing universal primitive/bug) may modify `L2` after Axiom 85 4-part universality proof and `node scripts/check-anti-hardcoding.mjs --check-project-agents`.
+
 ## Codex review and evidence
 
 - Open the active project in VS Code for code changes. Use the configured review MCP if available; otherwise open the relevant `code --reuse-window --diff <base> <proposed>` views.

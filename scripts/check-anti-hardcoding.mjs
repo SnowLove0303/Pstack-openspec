@@ -358,8 +358,63 @@ function getGitChangedFiles(repoRoot) {
   }
 }
 
+/**
+ * Validates that a project root contains `AGENTS.md` (flagging split `Agent.md`)
+ * and explicitly encodes L0–L4 layering, Class A–D boundaries, and anti-hardcoding rules (Axiom 95).
+ */
+export function validateProjectAgentsMd(projectRoot = process.cwd()) {
+  const violations = [];
+  const agentsPath = path.join(projectRoot, 'AGENTS.md');
+  const singularPath = path.join(projectRoot, 'Agent.md');
+
+  if (!existsSync(agentsPath)) {
+    violations.push({
+      code: 'PROJECT_AGENTS_MD_MISSING_BLOCKED',
+      file: singularPath && existsSync(singularPath) ? 'Agent.md' : 'AGENTS.md',
+      message: existsSync(singularPath)
+        ? 'Found singular Agent.md without Antigravity-native AGENTS.md. Consolidate into AGENTS.md with L0-L4 layering and anti-hardcoding rules.'
+        : 'Missing project-root AGENTS.md. Create AGENTS.md encoding L0-L4 layering, Class A-D boundaries, and anti-hardcoding rules.',
+    });
+    return { valid: false, violations };
+  }
+
+  const content = readFileSync(agentsPath, 'utf8');
+  const hasLayering = /L0[\s\S]{0,80}L2[\s\S]{0,80}L3/i.test(content) || /L0[–-]L4/i.test(content);
+  const hasClassBoundary = /Class\s*A[–-]D/i.test(content) || (/Class\s*A/i.test(content) && /Class\s*D/i.test(content));
+  const hasAntiHardcoding = /(?:anti-?hardcoding|防硬编码|zero\s+business|严禁业务字面量)/i.test(content);
+
+  if (!hasLayering || !hasClassBoundary || !hasAntiHardcoding) {
+    violations.push({
+      code: 'PROJECT_AGENTS_MD_INCOMPLETE_BLOCKED',
+      file: 'AGENTS.md',
+      message: `Project AGENTS.md is missing required invariants (hasLayering=${hasLayering}, hasClassBoundary=${hasClassBoundary}, hasAntiHardcoding=${hasAntiHardcoding}).`,
+    });
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function runCli() {
   const repoRoot = process.cwd();
+  const checkAgentsIdx = process.argv.indexOf('--check-project-agents');
+  if (checkAgentsIdx !== -1) {
+    const nextArg = process.argv[checkAgentsIdx + 1];
+    const targetRoot = nextArg && !nextArg.startsWith('--') ? path.resolve(nextArg) : repoRoot;
+    const res = validateProjectAgentsMd(targetRoot);
+    console.log('=== Automated L2 Project AGENTS.md & Anti-Hardcoding Guard (Axiom 95) ===');
+    if (!res.valid) {
+      for (const v of res.violations) {
+        console.error(`[FAIL] ${v.code} (${v.file}): ${v.message}`);
+      }
+      process.exit(1);
+    }
+    console.log(`[PASS] Verified project AGENTS.md layering and anti-hardcoding invariants at ${targetRoot}.`);
+    process.exit(0);
+  }
+
   const useGitDiff = process.argv.includes('--git-diff');
 
   console.log('=== Automated L2 Anti-Hardcoding & Generalization Guard (AUTOMATED_L2_ANTI_HARDCODING_GUARD_STANDARD) ===');

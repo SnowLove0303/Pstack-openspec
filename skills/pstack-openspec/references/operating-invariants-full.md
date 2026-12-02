@@ -974,6 +974,9 @@
 94. **项目产出文件归位与禁入线程目录公理 (`PROJECT_ARTIFACT_IN_REPO_ONLY_AXIOM`)**：
    - **项目产出禁入线程目录**：凡与具体项目相关的产出文件（源码、脚本、审计/调研/设计报告、OpenSpec 资产、夹具与业务交付产物等），严禁存放在线程/会话文件夹（如 `.gemini/antigravity/brain/<conversation-id>/` 及其他 Harness 会话目录）下，必须收纳进目标项目文件夹内的规范位置（如 `docs/`、`scripts/`、`tests/`、`openspec/`、`output/`）；
    - **纯临时会话物边界**：仅无项目归属或纯单轮推理用的一次性临时草稿可暂存于会话目录；一旦升级为项目资产，必须立即迁入项目目录并受 L2 路径守卫 `validateProjectArtifactPlacement`（`THREAD_DIR_PROJECT_ARTIFACT_BLOCKED`）校验。
+95. **项目 `AGENTS.md` 前置固化与根源防硬编码公理 (`PROJECT_AGENTS_MD_&_ROOT_ANTI_HARDCODING_AXIOM`)**：
+   - **项目 `AGENTS.md` 强制前置检查与生成**：任何线程进入具体项目执行非纯只读任务时，必须先检查项目根目录是否存在 `AGENTS.md`（同时兼容检查 `Agent.md` 避免重复/分裂）；若缺失，须依据项目实际目录结构生成标准 `AGENTS.md`（Antigravity/Codex 原生自动加载）；若已存在但缺少 L0–L4 分层规定与防硬编码红线，须增量补齐；
+   - **根源防硬编码与分层铁律**：`GEMINI.md` 与项目 `AGENTS.md` 必须共同写死：**L1 承载数据/策略/映射，L2 通用核心严禁业务字面量、表面特征启发式猜测、DB 直连、跨模块函数克隆及静默 `catch {}`，L3 ACL 隔离脏数据**；Class A/B 禁改 L2 源码，Class C 止步 L3，仅 Class D 准入 L2；并由 `scripts/check-anti-hardcoding.mjs --check-project-agents` 提供 Exit Code 1 硬拦截。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：
