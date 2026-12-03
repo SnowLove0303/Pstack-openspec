@@ -184,6 +184,73 @@ export function validateOrthoAuditSnapshot(snapshot) {
   };
 }
 
+const VALID_MECHANICAL_DISPOSITIONS = new Set([
+  'TRUE_POSITIVE',
+  'FALSE_POSITIVE_STALE_MECHANICAL_RULE',
+]);
+
+/**
+ * Validates that mechanical audit results (red-light findings or green-light passes)
+ * are never blindly trusted or appeased; every finding must be verified against
+ * universality and actual code logic.
+ */
+export function validateMechanicalAuditDisposition(report) {
+  const violations = [];
+  if (!report || typeof report !== 'object' || !Array.isArray(report.findings)) {
+    violations.push({
+      code: 'BLIND_MECHANICAL_AUDIT_TRUST_BLOCKED',
+      message: 'Mechanical audit disposition report must be an object with a findings array.',
+    });
+    return { valid: false, violations };
+  }
+
+  for (const item of report.findings) {
+    const id = String(item?.findingId || 'unknown').trim();
+    if (item?.blindlyFollowedMechanical === true) {
+      violations.push({
+        code: 'BLIND_MECHANICAL_AUDIT_TRUST_BLOCKED',
+        message: `Finding '${id}' was blindly followed without code-logic and universality verification.`,
+      });
+    }
+    if (!String(item?.codeAnchor || '').trim()) {
+      violations.push({
+        code: 'BLIND_MECHANICAL_AUDIT_TRUST_BLOCKED',
+        message: `Finding '${id}' is missing codeAnchor pointing to inspected source logic.`,
+      });
+    }
+    if (!String(item?.actualCodeLogicAnalysis || '').trim()) {
+      violations.push({
+        code: 'BLIND_MECHANICAL_AUDIT_TRUST_BLOCKED',
+        message: `Finding '${id}' is missing actualCodeLogicAnalysis.`,
+      });
+    }
+    if (!String(item?.generalityAssessment || '').trim()) {
+      violations.push({
+        code: 'BLIND_MECHANICAL_AUDIT_TRUST_BLOCKED',
+        message: `Finding '${id}' is missing generalityAssessment (Axiom 84/85).`,
+      });
+    }
+    const disposition = String(item?.disposition || '').trim();
+    if (!VALID_MECHANICAL_DISPOSITIONS.has(disposition)) {
+      violations.push({
+        code: 'BLIND_MECHANICAL_AUDIT_TRUST_BLOCKED',
+        message: `Finding '${id}' has invalid disposition '${disposition || 'empty'}'; expected TRUE_POSITIVE or FALSE_POSITIVE_STALE_MECHANICAL_RULE.`,
+      });
+    }
+    if (disposition === 'FALSE_POSITIVE_STALE_MECHANICAL_RULE' && item?.sourceCodePatchedToAppease === true) {
+      violations.push({
+        code: 'STALE_MECHANICAL_RULE_BLIND_PATCH_BLOCKED',
+        message: `Finding '${id}' is a stale mechanical false positive; patching source code to appease it is forbidden.`,
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function runCli() {
   const repoRoot = process.cwd();
   const trailPath = path.join(repoRoot, '.harness', 'blind-audit-trail.json');

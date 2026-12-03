@@ -990,6 +990,7 @@
    - **从第三人称自然语言提示升级为显式状态机契约**：在「用户 → Agent → 通用机械程序」协作工作流中，机械程序触及认知判断或用户代理输入边界时，严禁仅输出模糊的第三人称散文提示（如 `"requires Agent intervention"`）；必须输出结构化状态机契约（`state: 'AWAITING_CALLER_COGNITIVE_ACTION'`），未显式绑定第一人称主体或缺失机械重试锁时触发 `AMBIGUOUS_THIRD_PERSON_AGENT_HANDOFF_BLOCKED` / `MISSING_MECHANICAL_RETRY_LOCK_BLOCKED`；
    - **第一人称调用方身份自醒 (`CALLING_AGENT_YOU` / `AGENT_USER_PROXY`)**：契约必须将当前调用方 Agent 显式锚定为认知决策者与用户代理主体，明确 `forbiddenActions: ['RETRY_MECHANICAL_STEP']` 与 `requiredCognitiveArtifact`，彻底消除“Agent 意识不到自己就是被要求的 Agent、只顾继续推机械”的身份迷糊；
    - **无凭证重推机械空转熔断 (`AGENT_IDENTITY_DRIFT_SPIN_BLOCKED`)**：处于 `AWAITING_CALLER_COGNITIVE_ACTION` 挂起态时，任何未附带真实认知凭证（`hasValidCognitiveArtifact: true` + `actorProvenance: 'agent_proxy' | 'human'`）直接重推机械步骤的尝试，必须由 L2 守卫 `validateAgentHandoffStateMachine` 确定性拦截（Exit Code 1）。
+   - **机械审计结果反盲从排查 (`MECHANICAL_AUDIT_NON_BLIND_TRUST_MANDATE`)**：机械审计脚本可能因版本落后或启发式局限产生误报或漏报；无论红灯或绿灯，严禁盲从机械结果强改源码或免审放行，必须基于通用性与实际代码逻辑逐条排查并由 `validateMechanicalAuditDisposition` 校验裁决（`TRUE_POSITIVE` / `FALSE_POSITIVE_STALE_MECHANICAL_RULE`），违者触发 `BLIND_MECHANICAL_AUDIT_TRUST_BLOCKED` / `STALE_MECHANICAL_RULE_BLIND_PATCH_BLOCKED`。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：
