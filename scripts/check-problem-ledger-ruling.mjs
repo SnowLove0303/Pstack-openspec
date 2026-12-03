@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// @PROTOCOL_INVARIANT_ALLOWLIST
 export const AXIOM_80_REQUIRED_TOKENS = [
   'PROBLEM_LEDGER_INCREMENTAL_MERGE_&_RULING_GATE_AXIOM',
   'PROBLEM_LEDGER_INCREMENTAL_MERGE_MANDATE',
@@ -242,6 +243,73 @@ export function validatePostTaskIssueDisclosure(record) {
   return {
     valid: violations.length === 0,
     undisclosedIds,
+    violations,
+  };
+}
+
+/**
+ * Validates /gate1-audit anti-evaporation checkoff:
+ * 1. Both Gate 1 .md baseline and verbatim user prompts must be reloaded.
+ * 2. Every Gate 1 item ID must be present in auditedItems (zero evaporation).
+ * 3. Every item must be 'resolved' (with observedEvidence) or 'waived' (with waiverRationale).
+ */
+export function validateGate1Audit(record) {
+  const violations = [];
+  if (!record || typeof record !== 'object') {
+    violations.push({
+      code: 'GATE1_BASELINE_RELOAD_MISSING_BLOCKED',
+      message: '/gate1-audit record must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  if (record.gate1DocReloaded !== true || record.rawUserPromptsReloaded !== true) {
+    violations.push({
+      code: 'GATE1_BASELINE_RELOAD_MISSING_BLOCKED',
+      message: '/gate1-audit must reload both Gate 1 .md baseline and verbatim user prompts.',
+    });
+  }
+
+  const gate1Ids = Array.isArray(record.gate1ItemIds)
+    ? record.gate1ItemIds.map((id) => String(id || '').trim()).filter(Boolean)
+    : [];
+  const audited = Array.isArray(record.auditedItems) ? record.auditedItems : [];
+  const auditedMap = new Map(audited.map((it) => [String(it?.id || '').trim(), it]));
+
+  for (const id of gate1Ids) {
+    if (!auditedMap.has(id)) {
+      violations.push({
+        code: 'GATE1_ITEM_EVAPORATION_BLOCKED',
+        message: `Gate 1 item '${id}' evaporated from /gate1-audit checkoff.`,
+      });
+      continue;
+    }
+    const entry = auditedMap.get(id);
+    const status = String(entry?.status || '').trim();
+    if (status === 'resolved') {
+      if (!String(entry?.observedEvidence || '').trim()) {
+        violations.push({
+          code: 'GATE1_AUDIT_UNRESOLVED_ITEMS_BLOCKED',
+          message: `Gate 1 item '${id}' marked resolved without observedEvidence.`,
+        });
+      }
+    } else if (status === 'waived') {
+      if (!String(entry?.waiverRationale || '').trim()) {
+        violations.push({
+          code: 'GATE1_AUDIT_UNRESOLVED_ITEMS_BLOCKED',
+          message: `Gate 1 item '${id}' marked waived without waiverRationale.`,
+        });
+      }
+    } else {
+      violations.push({
+        code: 'GATE1_AUDIT_UNRESOLVED_ITEMS_BLOCKED',
+        message: `Gate 1 item '${id}' is not resolved or waived (status='${status || 'empty'}').`,
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
     violations,
   };
 }

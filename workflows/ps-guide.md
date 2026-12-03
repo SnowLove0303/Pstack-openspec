@@ -5,6 +5,7 @@ description: "Ps-openspec 指令指南：查看全部 / 斜杠指令用法、触
 向用户展示 `Ps-openspec` 斜杠指令速查（按需读取 `~/.gemini/ps-hub/` 对应说明，保持精简清晰）：
 
 - `/ps-gate1`：Step 0 需求 1:1 物理立案（RTM）与问题清单切片（动工前必经第一道门禁）
+- `/gate1-audit`：防漏斗蒸发终局核查（强制重读 Gate 1 `.md` 与用户完整原文，逐项核查是否已解决）
 - `/ps-explore`：Step 1 只读探查与 Playbook 剧本锚定
 - `/ps-gate2`：Step 2 OpenSpec 立法、三元分账（Engine/Schema/Fixture）与双清单授权
 - `/ps-apply`：Step 3 `[-]` 单焦点施工 + VS Code Diff
