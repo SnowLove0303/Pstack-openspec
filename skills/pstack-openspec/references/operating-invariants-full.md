@@ -991,6 +991,8 @@
    - **第一人称调用方身份自醒 (`CALLING_AGENT_YOU` / `AGENT_USER_PROXY`)**：契约必须将当前调用方 Agent 显式锚定为认知决策者与用户代理主体，明确 `forbiddenActions: ['RETRY_MECHANICAL_STEP']` 与 `requiredCognitiveArtifact`，彻底消除“Agent 意识不到自己就是被要求的 Agent、只顾继续推机械”的身份迷糊；
    - **无凭证重推机械空转熔断 (`AGENT_IDENTITY_DRIFT_SPIN_BLOCKED`)**：处于 `AWAITING_CALLER_COGNITIVE_ACTION` 挂起态时，任何未附带真实认知凭证（`hasValidCognitiveArtifact: true` + `actorProvenance: 'agent_proxy' | 'human'`）直接重推机械步骤的尝试，必须由 L2 守卫 `validateAgentHandoffStateMachine` 确定性拦截（Exit Code 1）。
    - **机械审计结果反盲从排查 (`MECHANICAL_AUDIT_NON_BLIND_TRUST_MANDATE`)**：机械审计脚本可能因版本落后或启发式局限产生误报或漏报；无论红灯或绿灯，严禁盲从机械结果强改源码或免审放行，必须基于通用性与实际代码逻辑逐条排查并由 `validateMechanicalAuditDisposition` 校验裁决（`TRUE_POSITIVE` / `FALSE_POSITIVE_STALE_MECHANICAL_RULE`），违者触发 `BLIND_MECHANICAL_AUDIT_TRUST_BLOCKED` / `STALE_MECHANICAL_RULE_BLIND_PATCH_BLOCKED`。
+   - **禁临时脚本批量刷绿认知确认 & 准备脚本非完成态 (`BULK_FORGED_COGNITIVE_APPROVAL_BLOCKED`, `PREP_ARTIFACT_NOT_AUDIT_COMPLETION_BLOCKED`)**：严禁 Agent 编写临时循环脚本批量将 `confirmedByAgent` / `reviewedByAgent` 置为 `true` 或使用同质化模板备注代签；运行审计准备/导出脚本（`PREP_SCRIPT_COMPLETED`）仅产出输入原料，绝非 Agent 审计完成。
+   - **产物重生成新鲜度锁 & 问题未清零禁交付 (`ARTIFACT_REGENERATION_AUDIT_STALE_BLOCKED`, `UNRESOLVED_LEDGER_ITEMS_BEFORE_DELIVERY_BLOCKED`)**：交付物重生成后此前审计结论立即失效，必须重审最新产物；历史已排查问题未全部清零前严禁交付收口。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

@@ -881,7 +881,7 @@ description: "Hujiale AI-Harness 与 OpenSpec 工业级 Vibe Coding 全流程闭
 
 80. **调用方 Agent 身份自醒与显式交接状态机契约公理 (`AGENT_CALLER_IDENTITY_&_EXPLICIT_HANDOFF_STATE_MACHINE_AXIOM` / Axiom 98)**：
     - **显式状态机契约**：机械程序触及认知边界时禁发第三人称散文提示，必输出 `state: 'AWAITING_CALLER_COGNITIVE_ACTION'`、第一人称 `targetActor`（`CALLING_AGENT_YOU` / `AGENT_USER_PROXY`）、`forbiddenActions: ['RETRY_MECHANICAL_STEP']` 与 `requiredCognitiveArtifact`（缺项触发 `AMBIGUOUS_THIRD_PERSON_AGENT_HANDOFF_BLOCKED` / `MISSING_MECHANICAL_RETRY_LOCK_BLOCKED`）；
-    - **无凭证空转熔断**：挂起态下未提供真实认知凭证与主体留痕即重推机械步骤，由 `scripts/check-problem-brainstorm.mjs`（`validateAgentHandoffStateMachine`）触发 `AGENT_IDENTITY_DRIFT_SPIN_BLOCKED`（Exit Code 1）。
+    - **无凭证空转熔断**：挂起态下未提供真实认知凭证与主体留痕即重推机械步骤，由 `scripts/check-problem-brainstorm.mjs`（`validateAgentHandoffStateMachine`）触发 `AGENT_IDENTITY_DRIFT_SPIN_BLOCKED`（Exit Code 1）；严禁临时循环脚本批量刷绿认知确认（`BULK_FORGED_COGNITIVE_APPROVAL_BLOCKED`）或把准备脚本产出当审计完成（`PREP_ARTIFACT_NOT_AUDIT_COMPLETION_BLOCKED`），产物重生成必重审（`ARTIFACT_REGENERATION_AUDIT_STALE_BLOCKED`），问题未清零禁交付（`UNRESOLVED_LEDGER_ITEMS_BEFORE_DELIVERY_BLOCKED`）。
 
 ---
 

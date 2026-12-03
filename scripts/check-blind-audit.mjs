@@ -68,6 +68,25 @@ export function validateBlindAuditTrail(trail) {
     violations.push(...snapRes.violations);
   }
 
+  if (
+    trail.regeneratedAfterAudit === true ||
+    (trail.outputArtifactDigest &&
+      trail.auditedArtifactDigest &&
+      trail.outputArtifactDigest !== trail.auditedArtifactDigest)
+  ) {
+    violations.push({
+      code: 'ARTIFACT_REGENERATION_AUDIT_STALE_BLOCKED',
+      message: 'Output deliverables were regenerated after the last audit; re-audit the latest artifacts before delivery.',
+    });
+  }
+
+  if (Array.isArray(trail.openIssueIds) && trail.openIssueIds.length > 0) {
+    violations.push({
+      code: 'UNRESOLVED_LEDGER_ITEMS_BEFORE_DELIVERY_BLOCKED',
+      message: `Cannot deliver with unresolved open issues: ${trail.openIssueIds.join(', ')}.`,
+    });
+  }
+
   return {
     valid: violations.length === 0,
     violations,
