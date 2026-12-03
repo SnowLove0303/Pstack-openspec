@@ -929,6 +929,10 @@ description: "OrbitStack (轨道工程体系): Lauren Tan (@poteto) 的 Pstack �
     - **三镜像同构与自动化 L2 守卫标准 (`AXIOM_82_PARITY_&_LIFECYCLE_GUARD_STANDARD`)**：
       公理 82 由 `scripts/check-agent-lifecycle.mjs`（`npm run guard:agent-lifecycle`）提供 L2 自动化校验，并在 `GEMINI.md`、`skills/pstack-openspec/SKILL.md` 与 `skills/ai-harness-openspec/SKILL.md`（第 79 项）三处宪法镜像中以纯通用软件工程语言同构固化。
 
+83. **调用方 Agent 身份自醒与显式交接状态机契约公理 (`AGENT_CALLER_IDENTITY_&_EXPLICIT_HANDOFF_STATE_MACHINE_AXIOM` / Axiom 98)**：
+    - **显式状态机契约**：机械程序触及认知边界时禁发第三人称散文提示，必输出 `state: 'AWAITING_CALLER_COGNITIVE_ACTION'`、第一人称 `targetActor`（`CALLING_AGENT_YOU` / `AGENT_USER_PROXY`）、`forbiddenActions: ['RETRY_MECHANICAL_STEP']` 与 `requiredCognitiveArtifact`（缺项触发 `AMBIGUOUS_THIRD_PERSON_AGENT_HANDOFF_BLOCKED` / `MISSING_MECHANICAL_RETRY_LOCK_BLOCKED`）；
+    - **无凭证空转熔断**：挂起态下未提供真实认知凭证与主体留痕即重推机械步骤，由 `scripts/check-problem-brainstorm.mjs`（`validateAgentHandoffStateMachine`）触发 `AGENT_IDENTITY_DRIFT_SPIN_BLOCKED`（Exit Code 1）。
+
 ### 4.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：
 - **桌面 EXE 开发工程技能**：[`skills/desktop-exe-development/SKILL.md`](file:///D:/APP/AI%20app/Antigravity/AI-Harness-Code/skills/desktop-exe-development/SKILL.md) —— 基于 Tauri v2 (85k+ ⭐) 官方标准，提供轻量 WebView2 绑定、Rust/原生 IPC 桥接、Windows .exe 单文件打包与 NSIS 安装包流水线；

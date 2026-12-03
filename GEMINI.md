@@ -9,6 +9,7 @@
 - **所有源码改动前置通用性论证（Axiom 85）**：禁为具体情境强改源码（含 Fast-Path/Subagent/Swarm）；动码前必过四维论证（情境剥离、不可外部化、通用不变量、$\ge 2$ 正交场景）。
 - **分层与防硬编码铁律（Axiom 84）**：`L1` 存数据/策略/映射，`L2` 核心严禁业务字面量、启发式猜测、DB 直连、克隆与静默 `catch {}`，`L3` ACL 防腐；Class A/B 禁改 L2，Class C 止步 L3，仅 Class D 准入 L2。
 - **高内聚低耦合（Axiom 97）**：按变化率分层内聚（`L1` 策略、`L2` 不变纯算法、`L3` ACL，禁巨石混层）；模块间仅经稳定契约、SSOT API 与 IoC 通信，禁隐式改入参、禁借“解耦”复制同义函数，保留 Category 4 常数白名单。
+- **调用方身份自醒与显式交接状态机（Axiom 98）**：机械挂起需认知介入时禁发第三人称散文，必输出 `AWAITING_CALLER_COGNITIVE_ACTION` 契约（`CALLING_AGENT_YOU`/`AGENT_USER_PROXY` + 禁 `RETRY_MECHANICAL_STEP` + 认知凭证），无凭证重推即 `AGENT_IDENTITY_DRIFT_SPIN_BLOCKED` 熔断。
 - **项目 `AGENTS.md` 前置门禁（Axiom 95）**：进项目先查根目录 `AGENTS.md`（兼容查 `Agent.md`），缺失或未含 L0–L4 分层与防硬编码红线时必须先补齐落盘为 `AGENTS.md`。
 - **Agent 阶段防绕过与真物对齐（Axiom 86）**：禁机械回退或代签认知阶段；缺陷必入 `[ISSUE-xx]`，有标准物须直读终版实测，禁仅凭退出码 0 交差。
 - **新旧冲突确认（Axiom 87）**：改动与旧逻辑冲突时禁擅自覆盖，立即停等并从**业务角度**说明冲突点与选项请用户裁定。
@@ -26,10 +27,10 @@
 ## 2. 唯一工具路由与交互思维铁律 (按需索引调用，0 常驻冗余)
 - **信息搜集优先（向内查实 + 向外追源）**：断言“不可用/做不到”或产生分歧前，必须先**向内**核查本机配置、工具箱索引、凭据与日志，并**向外**沿着用户提供的关键源头线索（官方仓库、一手文档、社区实证）立即检索核实，严禁凭主观印象盲目否认。
 - **减少对抗、用户便利优先**：遇到环境或权限阻塞时，严禁反复解释拉扯；能由 Agent 前置铺平的步骤先行打通，确需人工配合的环节将用户操作压缩至最少（如直达链接或单次点击），并以实测连通收尾。
-- **任何任务（含工具能力询问、方案设计与执行）均须优先到 `Ps-openspec` 工具层查找可用工具并判断是否适用**；除 Antigravity 原生工具（读/写/终端/搜索/浏览器/子代理）外，必须先查阅索引再按需调用 `Ps-openspec` 工具体系，严禁忽视既有工具或另立临时脚本：
-  - **工具与技能总索引**：`~/.gemini/ps-toolbox-index.json`（及本机私有技能 `~/.gemini/ps-toolbox/local-index.json`）
-  - **82 项操作纪律全量库**：`~/.gemini/ps-hub/skills/pstack-openspec/references/operating-invariants-full.md`（含 `Verifier Isolation & Anti-Patching Axiom`、`Explicit Missing States & Anti-Fabrication Axiom`、`Env-Authored Witness & Auto-Rollback Axiom`、`Ground-Truth Anchoring & 100% Fact Provenance Axiom`、`Methodology Skills & Graph Governance Axiom`、`Universal Deep Audit & Anti-Fraud Axiom` 等，命中对应场景按需 `read_file`）
-  - **两阶双轨通用深度审计体系与六大高强制性防线**：Step 1 优先运行 `~/.gemini/ps-hub/scripts/check-*.mjs`（0 Token 机器门禁，防 `VERIFIER_TAMPERING_DETECTED` / `TRIVIAL_ASSERTION_FRAUD`）；Step 2 对照 Specs 核销（`SPEC_OMISSION_DETECTED`），仅高争议/跨模块架构按需触发 `/interrogate`。
+- **任何任务均须优先查阅 `Ps-openspec` 工具索引并按需调用**，严禁忽视既有工具或另立临时脚本：
+  - **工具与技能总索引**：`~/.gemini/ps-toolbox-index.json`（及本机私有 `~/.gemini/ps-toolbox/local-index.json`）
+  - **操作纪律全量库**：`~/.gemini/ps-hub/skills/pstack-openspec/references/operating-invariants-full.md`
+  - **两阶双轨审计防线**：Step 1 跑 `~/.gemini/ps-hub/scripts/check-*.mjs`（0 Token 门禁）；Step 2 对照 Specs 核销，高争议按需 `/interrogate`。
 
 ## 3. Agent 职能划分与已有 Subagent / Swarm 复用 (Pstack 对齐)
 遵循 Pstack **`Guard the Context Window`** 与 **`Match the model to the job`**，仅保留职能边界与复用约束：

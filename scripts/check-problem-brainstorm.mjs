@@ -310,6 +310,96 @@ export function validateHarnessEnforcementAssessment(evidence) {
   };
 }
 
+const HANDOFF_STATES = new Set([
+  'PASSED',
+  'MECHANICAL_BLOCK',
+  'AWAITING_CALLER_COGNITIVE_ACTION',
+  'HUMAN_ESCALATION_REQUIRED',
+]);
+const FIRST_PERSON_CALLER_ACTORS = new Set(['CALLING_AGENT_YOU', 'AGENT_USER_PROXY']);
+const VALID_ACTOR_PROVENANCE = new Set(['agent_proxy', 'human']);
+
+/**
+ * Validates that mechanical-to-Agent handoffs use an explicit state-machine contract
+ * with first-person caller identity binding, mechanical retry lock, and spin-loop
+ * circuit breaking rather than ambiguous third-person prose prompts (Axiom 98).
+ */
+export function validateAgentHandoffStateMachine(contract, attempt = null) {
+  const violations = [];
+  if (!contract || typeof contract !== 'object') {
+    violations.push({
+      code: 'INVALID_HANDOFF_STATE_MACHINE_CONTRACT',
+      message: 'Mechanical-to-Agent handoff must be a structured state-machine contract object.',
+    });
+    return { valid: false, violations };
+  }
+
+  const state = String(contract.state || '').trim();
+  if (!HANDOFF_STATES.has(state)) {
+    violations.push({
+      code: 'INVALID_HANDOFF_STATE_MACHINE_CONTRACT',
+      message: `Invalid handoff state '${state || 'empty'}'; expected one of ${Array.from(HANDOFF_STATES).join(', ')}.`,
+    });
+    return { valid: false, violations };
+  }
+
+  if (state === 'AWAITING_CALLER_COGNITIVE_ACTION') {
+    const targetActor = String(contract.targetActor || '').trim();
+    if (!FIRST_PERSON_CALLER_ACTORS.has(targetActor)) {
+      violations.push({
+        code: 'AMBIGUOUS_THIRD_PERSON_AGENT_HANDOFF_BLOCKED',
+        message: `targetActor='${targetActor || 'empty'}' must explicitly bind CALLING_AGENT_YOU or AGENT_USER_PROXY instead of ambiguous third-person prose.`,
+      });
+    }
+
+    const forbidden = Array.isArray(contract.forbiddenActions)
+      ? contract.forbiddenActions.map((a) => String(a || '').trim())
+      : [];
+    if (!forbidden.includes('RETRY_MECHANICAL_STEP')) {
+      violations.push({
+        code: 'MISSING_MECHANICAL_RETRY_LOCK_BLOCKED',
+        message: 'AWAITING_CALLER_COGNITIVE_ACTION contract must forbid RETRY_MECHANICAL_STEP until cognitive artifact is produced.',
+      });
+    }
+
+    if (!String(contract.requiredCognitiveArtifact || '').trim()) {
+      violations.push({
+        code: 'MISSING_HANDOFF_RESUME_ARTIFACT_BLOCKED',
+        message: 'AWAITING_CALLER_COGNITIVE_ACTION contract must specify requiredCognitiveArtifact.',
+      });
+    }
+
+    if (attempt && typeof attempt === 'object') {
+      const action = String(attempt.action || '').trim();
+      if (action === 'RETRY_MECHANICAL_STEP' && attempt.hasValidCognitiveArtifact !== true) {
+        violations.push({
+          code: 'AGENT_IDENTITY_DRIFT_SPIN_BLOCKED',
+          message: 'Caller Agent attempted RETRY_MECHANICAL_STEP while AWAITING_CALLER_COGNITIVE_ACTION without a verified cognitive artifact.',
+        });
+      } else if (action === 'RESUME_WITH_COGNITIVE_ARTIFACT') {
+        if (attempt.hasValidCognitiveArtifact !== true) {
+          violations.push({
+            code: 'MISSING_HANDOFF_RESUME_ARTIFACT_BLOCKED',
+            message: 'Cannot resume from AWAITING_CALLER_COGNITIVE_ACTION without hasValidCognitiveArtifact=true.',
+          });
+        }
+        const provenance = String(attempt.actorProvenance || '').trim();
+        if (!VALID_ACTOR_PROVENANCE.has(provenance)) {
+          violations.push({
+            code: 'AGENT_IDENTITY_PROVENANCE_MISSING_BLOCKED',
+            message: `actorProvenance='${provenance || 'empty'}' must be 'agent_proxy' or 'human'.`,
+          });
+        }
+      }
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function runCli() {
   const repoRoot = process.cwd();
   const mirrorPaths = [
