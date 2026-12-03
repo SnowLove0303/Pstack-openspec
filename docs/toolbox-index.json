@@ -62,6 +62,11 @@
       "id": "ortho-audit",
       "triggers": ["ortho-audit", "orthoaudit", "code-audit", "正交审计", "代码审计", "通用性审计", "agent审计"],
       "path": "~/.gemini/ps-hub/skills/ortho-audit/SKILL.md"
+    },
+    {
+      "id": "fullstack-web-planner",
+      "triggers": ["fullstack", "web-planner", "全栈规划", "需求文档", "架构选型", "任务拆解", "brainstorming", "writing-plans"],
+      "path": "~/.gemini/ps-hub/skills/fullstack-web-planner/SKILL.md"
     }
   ],
   "l2Guards": {

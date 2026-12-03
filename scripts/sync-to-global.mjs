@@ -108,6 +108,7 @@ export function syncAllToGlobal(targetRoot = globalGeminiRoot) {
     'tavily-search',
     'xmind-cloud-mcp',
     'ortho-audit',
+    'fullstack-web-planner',
   ];
   for (const skillName of SKILLS_TO_HUB) {
     const skillSrc = join(repoRoot, 'skills', skillName);
