@@ -305,6 +305,88 @@ export function scanForStaticDataEmbedding(
 }
 
 const AUDITABLE_EXT_RE = /\.(?:mjs|cjs|js|ts|tsx|py)$/i;
+const IMPLICIT_INPUT_MUTATION_RE = /\b(?!this\b)[a-zA-Z_$][a-zA-Z0-9_$]*\._(?:temp|tmp|flag|cached|internal|dirty|meta|raw)[a-zA-Z0-9_$]*\s*=/;
+const L2_CORE_PATH_RE = /(?:^|[\\/])(?:core|engine|domain|primitives)(?:[\\/]|$)/i;
+const DB_IMPORT_RE = /\b(?:import|require)\b[^\r\n;]*(?:sqlite3|better-sqlite3|pg|mysql2|mongoose|prisma|typeorm|sequelize|[-_]db\.(?:js|mjs|ts)|database\.(?:js|mjs|ts))/i;
+const EXPORTED_FN_RE = /^\s*export\s+(?:async\s+)?function\s+([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/gm;
+const EXPORTED_FN_WHITELIST = new Set(['runCli', 'main', 'init', 'register', 'setup', 'teardown']);
+
+/**
+ * Detects implicit private property mutation on input parameters (IMPLICIT_INPUT_MUTATION_BLOCKED).
+ */
+export function scanImplicitInputMutation(sourceCode, filePath = 'module.mjs') {
+  const violations = [];
+  const lines = String(sourceCode || '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith('//') || trimmed.startsWith('*')) continue;
+    if (IMPLICIT_INPUT_MUTATION_RE.test(lines[i])) {
+      violations.push({
+        code: 'IMPLICIT_INPUT_MUTATION_BLOCKED',
+        file: filePath,
+        message: `Line ${i + 1}: Implicit private property mutation on input object detected (${trimmed}). Pass explicit return/context structures instead.`,
+      });
+    }
+  }
+  return { valid: violations.length === 0, violations };
+}
+
+/**
+ * Detects direct DB/ORM imports inside L2 core/engine/domain modules (DEPENDENCY_INVERSION_VIOLATION_BLOCKED).
+ */
+export function scanLayerDependencyInversion(sourceCode, filePath = 'module.mjs') {
+  const violations = [];
+  if (!L2_CORE_PATH_RE.test(String(filePath || ''))) {
+    return { valid: true, violations };
+  }
+  const lines = String(sourceCode || '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith('//') || trimmed.startsWith('*')) continue;
+    if (DB_IMPORT_RE.test(lines[i])) {
+      violations.push({
+        code: 'DEPENDENCY_INVERSION_VIOLATION_BLOCKED',
+        file: filePath,
+        message: `Line ${i + 1}: Direct DB/ORM import inside L2 core module (${trimmed}). Inject storage interfaces via IoC instead.`,
+      });
+    }
+  }
+  return { valid: violations.length === 0, violations };
+}
+
+/**
+ * Detects cross-module exported function cloning across source files (SSOT_DUPLICATION_BLOCKED).
+ *
+ * @param {Array<{ filePath: string, sourceCode: string }>} fileEntries
+ */
+export function scanExportedFunctionCloning(fileEntries = []) {
+  const seen = new Map();
+  const violations = [];
+  for (const entry of fileEntries) {
+    const filePath = String(entry?.filePath || '');
+    const code = String(entry?.sourceCode || '');
+    for (const match of code.matchAll(EXPORTED_FN_RE)) {
+      const fnName = match[1];
+      if (EXPORTED_FN_WHITELIST.has(fnName)) continue;
+      if (!seen.has(fnName)) {
+        seen.set(fnName, [filePath]);
+      } else {
+        const list = seen.get(fnName);
+        if (!list.includes(filePath)) list.push(filePath);
+      }
+    }
+  }
+  for (const [fnName, files] of seen.entries()) {
+    if (files.length >= 2) {
+      violations.push({
+        code: 'SSOT_DUPLICATION_BLOCKED',
+        file: files.join(', '),
+        message: `Exported function '${fnName}' is duplicated across ${files.length} modules (${files.join(', ')}). Consolidate into a single SSOT API.`,
+      });
+    }
+  }
+  return { valid: violations.length === 0, violations };
+}
 
 /**
  * Audits a concrete list of changed/target files for both special-case overfitting
@@ -333,7 +415,9 @@ export function auditFilesForHardcoding(filePaths, repoRoot = process.cwd()) {
     const content = readFileSync(fullPath, 'utf8');
     const specialRes = scanCodeForSpecialCasing(content, normalized);
     const staticRes = scanForStaticDataEmbedding(content, normalized);
-    allViolations.push(...specialRes.violations, ...staticRes.violations);
+    const mutRes = scanImplicitInputMutation(content, normalized);
+    const iocRes = scanLayerDependencyInversion(content, normalized);
+    allViolations.push(...specialRes.violations, ...staticRes.violations, ...mutRes.violations, ...iocRes.violations);
   }
 
   return {
@@ -397,8 +481,56 @@ export function validateProjectAgentsMd(projectRoot = process.cwd()) {
   };
 }
 
+function collectSourceFilesRecursively(dir, repoRoot, acc = []) {
+  if (!existsSync(dir)) return acc;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (['node_modules', '.git', 'dist', 'build'].includes(entry.name)) continue;
+      collectSourceFilesRecursively(path.join(dir, entry.name), repoRoot, acc);
+    } else if (entry.isFile()) {
+      const fullPath = path.join(dir, entry.name);
+      const rel = path.relative(repoRoot, fullPath).replace(/\\/g, '/');
+      if (
+        AUDITABLE_EXT_RE.test(rel) &&
+        !FIXTURE_OR_SCHEMA_PATH_RE.test(rel) &&
+        !rel.endsWith('check-anti-hardcoding.mjs')
+      ) {
+        acc.push({ fullPath, rel });
+      }
+    }
+  }
+  return acc;
+}
+
 function runCli() {
   const repoRoot = process.cwd();
+  const checkCcIdx = process.argv.indexOf('--check-cohesion-coupling');
+  if (checkCcIdx !== -1) {
+    const nextArg = process.argv[checkCcIdx + 1];
+    const targetRoot = nextArg && !nextArg.startsWith('--') ? path.resolve(nextArg) : path.join(repoRoot, 'scripts');
+    const files = collectSourceFilesRecursively(targetRoot, targetRoot);
+    const fileEntries = [];
+    const violations = [];
+    for (const f of files) {
+      const sourceCode = readFileSync(f.fullPath, 'utf8');
+      fileEntries.push({ filePath: f.rel, sourceCode });
+      violations.push(
+        ...scanImplicitInputMutation(sourceCode, f.rel).violations,
+        ...scanLayerDependencyInversion(sourceCode, f.rel).violations
+      );
+    }
+    violations.push(...scanExportedFunctionCloning(fileEntries).violations);
+    console.log('=== Automated L2 High-Cohesion & Low-Coupling Guard (Axiom 97) ===');
+    if (violations.length > 0) {
+      for (const v of violations) {
+        console.error(`[FAIL] ${v.code} (${v.file}): ${v.message}`);
+      }
+      process.exit(1);
+    }
+    console.log(`[PASS] Verified ${files.length} source file(s) for SSOT, IoC, and input-mutation purity.`);
+    process.exit(0);
+  }
+
   const checkAgentsIdx = process.argv.indexOf('--check-project-agents');
   if (checkAgentsIdx !== -1) {
     const nextArg = process.argv[checkAgentsIdx + 1];
