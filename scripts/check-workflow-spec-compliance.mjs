@@ -14,6 +14,9 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findTestFiles, loadTestFilesMap } from './check-issue-clearance.mjs';
+
+export { findTestFiles, loadTestFilesMap };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -29,44 +32,6 @@ export function extractRuleIds(content) {
   const matches = content.match(/\[(SPEC-RULE|AUDIT-CHECK)-\d{2}\]/g);
   if (!matches) return [];
   return Array.from(new Set(matches)).sort();
-}
-
-/**
- * Recursively scans directory for test files.
- * @param {string} dir
- * @returns {string[]} File paths
- */
-export function findTestFiles(dir) {
-  if (!existsSync(dir)) return [];
-  const results = [];
-  const entries = readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...findTestFiles(fullPath));
-    } else if (
-      entry.isFile() &&
-      /\.(test|spec)\.(mjs|js|ts)$/.test(entry.name)
-    ) {
-      results.push(fullPath);
-    }
-  }
-  return results;
-}
-
-/**
- * Reads test files into a map of filePath -> content.
- * @param {string[]} filePaths
- * @returns {Record<string, string>}
- */
-export function loadTestFilesMap(filePaths) {
-  const map = {};
-  for (const p of filePaths) {
-    if (existsSync(p)) {
-      map[p] = readFileSync(p, 'utf8');
-    }
-  }
-  return map;
 }
 
 /**
