@@ -57,4 +57,5 @@ jobs:
             tests/file-governance-placement.test.mjs \
             tests/cli-enforcement-e2e.test.mjs \
             tests/project-agents-and-root-anti-hardcoding.test.mjs \
-            tests/work-efficiently-rule.test.mjs
+            tests/work-efficiently-rule.test.mjs \
+            tests/high-cohesion-low-coupling-rule.test.mjs
