@@ -59,6 +59,8 @@ test('4. Route map registers /reframe under companionSkills while preserving 23-
 
 test('5. Axiom 72 is codified identically across all three constitutional mirrors', () => {
   const geminiContent = readFileSync(path.join(repoRoot, 'GEMINI.md'), 'utf8');
+  assert.ok(geminiContent.includes('operating-invariants-full.md'), 'GEMINI.md must link to operating-invariants-full.md');
+  const fullInvariantsContent = readFileSync(path.join(repoRoot, 'skills/pstack-openspec/references/operating-invariants-full.md'), 'utf8');
   const pstackContent = readFileSync(path.join(repoRoot, 'skills/pstack-openspec/SKILL.md'), 'utf8');
   const harnessContent = readFileSync(path.join(repoRoot, 'skills/ai-harness-openspec/SKILL.md'), 'utf8');
 
@@ -76,7 +78,7 @@ test('5. Axiom 72 is codified identically across all three constitutional mirror
   ];
 
   for (const token of requiredTokens) {
-    assert.ok(geminiContent.includes(token), `GEMINI.md missing ${token}`);
+    assert.ok(fullInvariantsContent.includes(token), `operating-invariants-full.md missing ${token}`);
     assert.ok(pstackContent.includes(token), `skills/pstack-openspec/SKILL.md missing ${token}`);
     assert.ok(harnessContent.includes(token), `skills/ai-harness-openspec/SKILL.md missing ${token}`);
   }

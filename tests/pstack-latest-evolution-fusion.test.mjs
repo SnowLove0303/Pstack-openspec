@@ -44,9 +44,12 @@ test('L2 Suite: Pstack Latest Evolution Deep Fusion & Subagent Autonomous Rigor 
       )
     : path.join(REPO_ROOT, 'openspec', 'specs', 'orbitstack-pstack-routing', 'spec.md');
 
-  await t.test('1. Constitutional codification in GEMINI.md: Axiom 63 contains all required invariants', () => {
+  await t.test('1. Constitutional codification in operating-invariants-full.md (linked from GEMINI.md): Axiom 63 contains all required invariants', () => {
     assert.ok(fs.existsSync(geminiMdPath), 'GEMINI.md must exist');
-    const content = fs.readFileSync(geminiMdPath, 'utf8');
+    const geminiContent = fs.readFileSync(geminiMdPath, 'utf8');
+    assert.ok(geminiContent.includes('operating-invariants-full.md'), 'GEMINI.md must link to operating-invariants-full.md');
+    const fullInvariantsPath = path.join(REPO_ROOT, 'skills', 'pstack-openspec', 'references', 'operating-invariants-full.md');
+    const content = fs.readFileSync(fullInvariantsPath, 'utf8');
 
     assert.ok(
       content.includes('PSTACK_EVOLUTION_FUSION_&_SUBAGENT_AUTONOMOUS_RIGOR_AXIOM'),
