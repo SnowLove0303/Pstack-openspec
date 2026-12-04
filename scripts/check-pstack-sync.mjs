@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const MIN_UPSTREAM_VERSION = '0.15.48';
+const MIN_UPSTREAM_VERSION = '0.15.51';
 
 function compareSemver(a, b) {
   const pa = String(a).split('.').map(Number);
@@ -66,6 +66,14 @@ export function checkLocalUpstreamMirror(upstreamDir) {
     });
   }
 
+  const noProseSkillPath = path.join(upstreamDir, 'skills', 'no-prose', 'SKILL.md');
+  if (!existsSync(noProseSkillPath)) {
+    violations.push({
+      code: 'NO_PROSE_SKILL_MISSING',
+      message: 'Missing skills/no-prose/SKILL.md in upstream mirror (required in v0.15.51+).',
+    });
+  }
+
   return {
     valid: violations.length === 0,
     version: plugin.version,
@@ -112,6 +120,71 @@ export function validateCitations(citations = []) {
       });
     }
   }
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
+/**
+ * Validates Ambition 4-axis elevation (Altitude, Depth, Range, Outside Judge)
+ * for Step 0 / /reframe problem framing.
+ */
+export function validateAmbitionReframe(record) {
+  const violations = [];
+  if (!record || typeof record !== 'object') {
+    violations.push({
+      code: 'AMBITION_AXIS_INCOMPLETE_BLOCKED',
+      message: 'Ambition elevation record must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  for (const axis of ['altitude', 'depth', 'range', 'outsideJudge']) {
+    if (!String(record[axis] || '').trim()) {
+      violations.push({
+        code: 'AMBITION_AXIS_INCOMPLETE_BLOCKED',
+        message: `Ambition elevation missing required axis '${axis}'.`,
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
+/**
+ * Validates /no-prose ablation records: enforceable rules must be sunk to L2
+ * before deleting prose, and bytesAfter must not exceed bytesBefore.
+ */
+export function validateNoProseAblation(report) {
+  const violations = [];
+  if (!report || typeof report !== 'object') {
+    violations.push({
+      code: 'NO_PROSE_ABLATION_UNVERIFIED_BLOCKED',
+      message: '/no-prose ablation report must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  if (report.enforceableSunkToL2 !== true) {
+    violations.push({
+      code: 'NO_PROSE_ABLATION_UNVERIFIED_BLOCKED',
+      message: 'Enforceable rules must be sunk to code/types/lints/tests (enforceableSunkToL2=true) before pruning prose.',
+    });
+  }
+
+  const before = Number(report.bytesBefore);
+  const after = Number(report.bytesAfter);
+  if (!Number.isFinite(before) || !Number.isFinite(after) || before <= 0 || after > before) {
+    violations.push({
+      code: 'NO_PROSE_ABLATION_UNVERIFIED_BLOCKED',
+      message: `Invalid byte measurement (bytesBefore=${report.bytesBefore}, bytesAfter=${report.bytesAfter}).`,
+    });
+  }
+
   return {
     valid: violations.length === 0,
     violations,

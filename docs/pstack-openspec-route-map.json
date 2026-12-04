@@ -1,6 +1,6 @@
 {
-  "pstackCommit": "9e278fe",
-  "pstackVersion": "0.15.48",
+  "pstackCommit": "aa9d1df",
+  "pstackVersion": "0.15.51",
   "registryVersion": 4,
   "durableTaskSource": "OpenSpec tasks.md",
   "supportingSkillPolicy": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
@@ -355,6 +355,26 @@
       "geminiCapability": "disambiguate ambiguous prompts, map expert concepts, and rewrite crisp Step 0 requirements",
       "geminiModelTier": "pro",
       "verify": "Verified citations only (UNVERIFIED_CITATION_BLOCKED) and ambiguity disambiguation options"
+    },
+    {
+      "id": "no-prose",
+      "source": "skills/no-prose/SKILL.md",
+      "trigger": "Auditing unstructured agent-facing prose (AGENTS.md, GEMINI.md, specs) or explicit /no-prose invocation",
+      "openSpec": "Classify claims, sink enforceable rules into code/types/lints/tests, and prune remaining prose by blinded ablation",
+      "gate": "Enforce NO_PROSE_ABLATION_UNVERIFIED_BLOCKED: sink to L2 before deleting prose and verify bytesAfter <= bytesBefore",
+      "geminiCapability": "Audit and shrink agent-facing prose while strengthening L2 executable enforcement",
+      "geminiModelTier": "pro",
+      "verify": "enforceableSunkToL2=true and measured before/after byte reduction"
+    },
+    {
+      "id": "ambition-reframe",
+      "source": "skills/reframe/SKILL.md",
+      "trigger": "Step 0 Gate 1 elevation of narrow or local-patch requests before implementation",
+      "openSpec": "Elevate requests across Altitude, Depth, Range, and Outside Judge alongside 1:1 RTM conservation",
+      "gate": "Enforce AMBITION_AXIS_INCOMPLETE_BLOCKED when elevating scope in Step 0",
+      "geminiCapability": "Transform narrow tasks into outcome-oriented, expert-depth, outside-judged proposals",
+      "geminiModelTier": "pro",
+      "verify": "All 4 Ambition axes (altitude, depth, range, outsideJudge) populated"
     }
   ],
   "generalityPolicy": "All Playbook executions must enforce Mechanism-vs-Policy/Data orthogonality, Class A-D triage, L0-L4 boundary discipline, Axiom 85 4D universality justification before source mutation, and Category 4 protocol-invariant whitelist."
