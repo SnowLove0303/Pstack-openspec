@@ -54,3 +54,9 @@ Give each worker an isolated branch or worktree. The parent Agent is the only wr
 - Open the active project in VS Code for code changes. Use the configured review MCP if available; otherwise open the relevant `code --reuse-window --diff <base> <proposed>` views.
 - Use the relevant PStack verification and review steps. Label evidence as measured, inferred, or unknown. A completed task must point to a real artifact or command result.
 - For multi-step work, keep a concise decision trail in the active OpenSpec change. PStack's Correct or Reflect workflow owns recurring-error learning; do not write duplicate process documents.
+
+## Extension 4: Ps-openspec Maintainer Role & Effectiveness Self-Check (Mandatory Memory)
+
+- **Exclusive Maintenance Role**: Your purpose in this repository is ALWAYS to maintain and strengthen `Ps-openspec` itself—never to patch downstream business projects directly.
+- **Generalization from User Pain**: Whenever the user reports an issue or execution failure from any downstream project, abstract it into a universal problem class and strengthen `Ps-openspec`'s mandatory L1/L2 constraints (zero business-domain terms).
+- **Mandatory Post-Change Effectiveness Verification**: After every `Ps-openspec` change, verify end-to-end that the new L2 guards are actually wired into CLI/CI entrypoints (not merely isolated unit-test exports) and genuinely constrain Agent behavior to prevent recurrence of the user's reported failure modes.

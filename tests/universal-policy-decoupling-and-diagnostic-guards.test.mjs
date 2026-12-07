@@ -4,9 +4,11 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  auditFilesForHardcoding,
   scanPolicyPointerCoupling,
   scanSilentNumericFallbackDefaults,
 } from '../scripts/check-anti-hardcoding.mjs';
+import os from 'node:os';
 import { validateAggregatedDiagnostics } from '../scripts/check-blind-audit.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -89,4 +91,26 @@ test('ortho-audit and operating-invariants-full codify all three universal const
   assert.ok(full.includes('L2_TO_L1_POLICY_POINTER_BLOCKED'));
   assert.ok(full.includes('SILENT_FALLBACK_DEFAULT_BLOCKED'));
   assert.ok(full.includes('SINGLE_ERROR_FAIL_FAST_DIAGNOSTIC_BLOCKED'));
+});
+
+test('auditFilesForHardcoding CLI pipeline catches policy-pointer coupling and silent numeric fallbacks E2E', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-hardcode-e2e-'));
+  try {
+    const targetFile = path.join(tmpDir, 'core-engine.mjs');
+    fs.writeFileSync(
+      targetFile,
+      `export function run(node, policy, topology) {
+        const indent = topology.indentDxa || 500;
+        if (policy.section2FixRule) return indent;
+        return indent;
+      }\n`,
+      'utf8'
+    );
+    const res = auditFilesForHardcoding(['core-engine.mjs'], tmpDir);
+    assert.equal(res.valid, false);
+    assert.ok(res.violations.some((v) => v.code === 'L2_TO_L1_POLICY_POINTER_BLOCKED'));
+    assert.ok(res.violations.some((v) => v.code === 'SILENT_FALLBACK_DEFAULT_BLOCKED'));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

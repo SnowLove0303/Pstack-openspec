@@ -417,7 +417,16 @@ export function auditFilesForHardcoding(filePaths, repoRoot = process.cwd()) {
     const staticRes = scanForStaticDataEmbedding(content, normalized);
     const mutRes = scanImplicitInputMutation(content, normalized);
     const iocRes = scanLayerDependencyInversion(content, normalized);
-    allViolations.push(...specialRes.violations, ...staticRes.violations, ...mutRes.violations, ...iocRes.violations);
+    const ptrRes = scanPolicyPointerCoupling(content, normalized);
+    const fbRes = scanSilentNumericFallbackDefaults(content, normalized);
+    allViolations.push(
+      ...specialRes.violations,
+      ...staticRes.violations,
+      ...mutRes.violations,
+      ...iocRes.violations,
+      ...ptrRes.violations,
+      ...fbRes.violations
+    );
   }
 
   return {
@@ -568,7 +577,9 @@ function runCli() {
       fileEntries.push({ filePath: f.rel, sourceCode });
       violations.push(
         ...scanImplicitInputMutation(sourceCode, f.rel).violations,
-        ...scanLayerDependencyInversion(sourceCode, f.rel).violations
+        ...scanLayerDependencyInversion(sourceCode, f.rel).violations,
+        ...scanPolicyPointerCoupling(sourceCode, f.rel).violations,
+        ...scanSilentNumericFallbackDefaults(sourceCode, f.rel).violations
       );
     }
     violations.push(...scanExportedFunctionCloning(fileEntries).violations);

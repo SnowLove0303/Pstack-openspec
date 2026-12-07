@@ -312,11 +312,13 @@ export function buildFlowchartOrSwimlaneXml(ir) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="app.diagrams.net">\n  <diagram id="page-1" name="${title}">\n    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${pageWidth}" pageHeight="${pageHeight}">\n      <root>\n        ${cells.join('\n        ')}\n      </root>\n    </mxGraphModel>\n  </diagram>\n</mxfile>\n`;
 }
 
+const DEFAULT_DRAWIO_NODE_HEIGHT = 52;
+
 const MUTATION_HANDLERS = new Map([
   ['add-node', (out, op) => {
     const style = NODE_STYLE_MAP.get(op.kind || 'process') || NODE_STYLE_MAP.get('process');
     const w = op.width || fitLabelWidth(op.label);
-    const h = op.height || 52;
+    const h = op.height ?? DEFAULT_DRAWIO_NODE_HEIGHT;
     const cell = `<mxCell id="${escapeXml(op.id)}" value="${escapeXml(op.label)}" style="${style}" vertex="1" parent="${escapeXml(op.parent || '1')}"><mxGeometry x="${op.x ?? 40}" y="${op.y ?? 40}" width="${w}" height="${h}" as="geometry"/></mxCell>`;
     return out.replace('</root>', `  ${cell}\n      </root>`);
   }],
