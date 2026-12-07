@@ -93,7 +93,8 @@ Agent 必须亲自读取每个变动文件的完整源码与 `diff`，在逐段�
    - **静默 `catch` 吞错猎杀**：逐行核查 `try / catch` 块是否存在空 `catch {}` 或静默 `return null / [] / '' / false` 掩盖异常的行为；除明确可预期且显式标注 `unknown` 的边界探测外，一律判定 **`SILENT_CATCH_SWALLOW_BLOCKED`（Critical/Important）**。
 5. **Q5 跨层依赖、SSOT 单一事实源、入参纯洁度、原语纯洁度与白名单复核（Axiom 67 / 84 / 89）**：
    - **单一事实源与防函数克隆（SSOT）**：检查新增函数、常量、枚举或映射表是否已在全仓权威模块定义；若本该通过函数/API 获取却复制粘贴同名函数或重写映射表，判定 **`SSOT_DUPLICATION_BLOCKED`（Critical/Important）**；
-   - **控制反转与依赖方向（IoC）**：核查 `[Engine Core]`（`L2`）与表现层（`L4`）是否零直接 `import` 业务 DB/上层编排器（`DEPENDENCY_INVERSION_VIOLATION_BLOCKED`）；同时排查入参隐式私有属性挂载（如 `item._tempFlag = true`，判定 **`IMPLICIT_INPUT_MUTATION_BLOCKED`**）及单机绝对路径（`C:\Users\...`、`/home/...`）；
+   - **控制反转与依赖方向（IoC）**：核查 `[Engine Core]`（`L2`）与表现层（`L4`）是否零直接 `import` 业务 DB/上层编排器（`DEPENDENCY_INVERSION_VIOLATION_BLOCKED`），是否零对 L1 具体规则名的条件硬指向（`L2_TO_L1_POLICY_POINTER_BLOCKED`），是否零拓扑/契约参数魔数静默兜底（`SILENT_FALLBACK_DEFAULT_BLOCKED`），同时排查入参隐式私有属性挂载（`IMPLICIT_INPUT_MUTATION_BLOCKED`）及单机绝对路径；
+   - **前置校验全量聚合诊断**：核查校验与诊断接口是否采用 `AGGREGATED_ALL` 全量收集输出（`SINGLE_ERROR_FAIL_FAST_DIAGNOSTIC_BLOCKED`），禁止报一个停一个；
    - **人机双态 API 对等**：核查跨端/持久化交互接口是否同时提供人类入口与同契约的 Agent 代理调用入口（Axiom 89）；
    - **原语命名纯洁度与内容格式化隔离**：审计引擎函数/操作原语命名是否绑定具体业务编号（如 `formatSection3Grid` 应抽象为 `formatMultiColGrid`），并检查结构/拓扑编译层是否夹带按语言或编号改写标点、文案的内容格式化分支（应归属 `[ACL]` 或外部策略）；
    - 命中 **Category ④ 协议/标准不变量** 的常量与 `if` 判断，明确标注 `Whitelisted (Category 4)` 予以放行。

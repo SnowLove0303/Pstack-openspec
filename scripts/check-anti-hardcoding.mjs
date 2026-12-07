@@ -481,6 +481,58 @@ export function validateProjectAgentsMd(projectRoot = process.cwd()) {
   };
 }
 
+const POLICY_POINTER_RE = /\bif\s*\([^)]*(?:policy|l1Policy|l1Rules|userPolicy)\??\.[a-zA-Z0-9_]*(?:Rule|Fix|Hack|Special|Override|Patch)[a-zA-Z0-9_]*/i;
+const SILENT_NUMERIC_FALLBACK_RE = /\b(?:indent|hanging|spacing|margin|padding|rowHeight|height|width|fontSize|sz|dxa|pt|px|tier[A-Z]\w*|threshold|limit)\w*\s*(?:\|\||\?\?)\s*(?!0\b)[1-9]\d*(?:\.\d+)?\b/;
+
+/**
+ * Scans L2 modules for explicit conditional pointers to named L1 business rules
+ * (e.g. `if (policy.section2FixRule)`), which cause L2-to-L1 coupling explosions.
+ */
+export function scanPolicyPointerCoupling(sourceCode, filePath = 'module.mjs') {
+  const violations = [];
+  const lines = String(sourceCode || '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (POLICY_POINTER_RE.test(line)) {
+      violations.push({
+        code: 'L2_TO_L1_POLICY_POINTER_BLOCKED',
+        file: filePath,
+        line: i + 1,
+        message: `Line ${i + 1} branches on an explicit L1 named policy pointer. Consume L1 policies via a generic rule interpreter or operator table.`,
+      });
+    }
+  }
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
+/**
+ * Scans L2 modules for silent magic-number fallback defaults on layout, topology,
+ * or contract parameters (e.g. `indentDxa || 500`, `rowHeight ?? 420`).
+ */
+export function scanSilentNumericFallbackDefaults(sourceCode, filePath = 'module.mjs') {
+  const violations = [];
+  const lines = String(sourceCode || '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*\/\//.test(line)) continue;
+    if (SILENT_NUMERIC_FALLBACK_RE.test(line)) {
+      violations.push({
+        code: 'SILENT_FALLBACK_DEFAULT_BLOCKED',
+        file: filePath,
+        line: i + 1,
+        message: `Line ${i + 1} uses a silent magic-number fallback default. Fail-Closed explicitly or read from a single source of truth.`,
+      });
+    }
+  }
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function collectSourceFilesRecursively(dir, repoRoot, acc = []) {
   if (!existsSync(dir)) return acc;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

@@ -270,6 +270,52 @@ export function validateMechanicalAuditDisposition(report) {
   };
 }
 
+/**
+ * Validates that pre-flight and pipeline diagnostic reports collect all detected
+ * violations in one aggregated payload (`mode: 'AGGREGATED_ALL'`) instead of
+ * aborting on the first error.
+ */
+export function validateAggregatedDiagnostics(report) {
+  const violations = [];
+  if (!report || typeof report !== 'object') {
+    violations.push({
+      code: 'SINGLE_ERROR_FAIL_FAST_DIAGNOSTIC_BLOCKED',
+      message: 'Diagnostic report must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  if (report.mode !== 'AGGREGATED_ALL') {
+    violations.push({
+      code: 'SINGLE_ERROR_FAIL_FAST_DIAGNOSTIC_BLOCKED',
+      message: `Diagnostic mode='${report.mode || 'empty'}' must be 'AGGREGATED_ALL' so all errors are surfaced in one pass.`,
+    });
+  }
+
+  const items = Array.isArray(report.items) ? report.items : [];
+  if (items.length === 0 && Number(report.errorCount || 0) > 0) {
+    violations.push({
+      code: 'SINGLE_ERROR_FAIL_FAST_DIAGNOSTIC_BLOCKED',
+      message: 'Non-zero errorCount requires structured items with code and location.',
+    });
+  }
+
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (!String(it?.code || '').trim() || !String(it?.location || '').trim()) {
+      violations.push({
+        code: 'SINGLE_ERROR_FAIL_FAST_DIAGNOSTIC_BLOCKED',
+        message: `Diagnostic item[${i}] must include both code and location.`,
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function runCli() {
   const repoRoot = process.cwd();
   const trailPath = path.join(repoRoot, '.harness', 'blind-audit-trail.json');
