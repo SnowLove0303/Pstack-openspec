@@ -995,6 +995,7 @@
    - **产物重生成新鲜度锁 & 问题未清零禁交付 (`ARTIFACT_REGENERATION_AUDIT_STALE_BLOCKED`, `UNRESOLVED_LEDGER_ITEMS_BEFORE_DELIVERY_BLOCKED`)**：交付物重生成后此前审计结论立即失效，必须重审最新产物；历史已排查问题未全部清零前严禁交付收口。
    - **许愿式需求理解与反许愿式散文落地 (`WISH_UNDERSTANDING_INCOMPLETE_BLOCKED`, `WISHFUL_PROSE_RULE_DETECTED`)**：Step 0 接收用户宏观“许愿”时，须结构化提炼 `rawWish`、`implicitExpectations`、`assumedInterfaces`（理想原语先行）与 `executableVerifiers`；规则与规格落地严禁仅写无可执行锚点的空洞祈使句（Markdown 里的许愿），必须绑定代码/类型/L2 守卫/测试或 `[JUDGMENT_GATE]`。
    - **L2 零 L1 策略指向、禁魔数静默兜底与全量聚合诊断 (`L2_TO_L1_POLICY_POINTER_BLOCKED`, `SILENT_FALLBACK_DEFAULT_BLOCKED`, `SINGLE_ERROR_FAIL_FAST_DIAGNOSTIC_BLOCKED`)**：L2 通用核心严禁按具体 L1 规则名做条件分派（须经通用规则解释器/算子表消费），严禁对拓扑/契约参数使用魔数默认值静默兜底（须 Fail-Closed 与 SSOT 写入即自检），且前置校验须采用 `AGGREGATED_ALL` 一次性输出全量结构化诊断。
+   - **认知职责不可脚本替代原则 (`COGNITIVE_DELEGATION_TO_SCRIPT_BLOCKED`)**：凡工作流中划归 Agent 认知处理的环节（语义分类、脏内容重整、批量审批、真物审计），严禁 Agent 编写脚本（含临时 `scratch/` 脚本）代签 `confirmedByAgent` / `reviewedByAgent` 或硬编码 `CONFIRMED` / `APPROVED` 结论；脚本仅限只读提取、格式校验与暴露冲突。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

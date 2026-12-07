@@ -88,7 +88,7 @@ Agent 必须亲自读取每个变动文件的完整源码与 `diff`，在逐段�
      - ③ 能否通过**外部 Schema 能力声明、表驱动映射或通用拓扑关系**消除该条件分支？
    - **裁决**：凡无法通过三问者，直接判定 **`NON_UNIVERSAL_IF_BRANCH_BLOCKED`（Critical）**，并在报告中强制给出替代方案（迁往 Schema / 表驱动 / 拓扑算法）。
 4. **Q4 机械替代 Agent 认知 & 静默吞错黑洞审计（Axiom 86 & Fail-Closed）**：
-   - **防机械绕过认知**：核查多阶段工作流中声明由 `Agent` 认知处理的节点，是否存在机械脚本默认分支静默回退、绕过策略库查询、或脚本自动代签 `reviewedByAgent: true` 等伪造凭证行为；存在即判定 **`COGNITIVE_STAGE_BYPASSED_BLOCKED`（Critical）**；
+   - **防机械绕过认知**：核查多阶段工作流中声明由 `Agent` 认知处理的节点，是否存在机械脚本默认分支静默回退、绕过策略库查询、或脚本自动代签 `reviewedByAgent: true` / `confirmedByAgent: true` 等伪造凭证行为；存在即判定 **`COGNITIVE_STAGE_BYPASSED_BLOCKED`** / **`COGNITIVE_DELEGATION_TO_SCRIPT_BLOCKED`（Critical）**；
    - **校验独立性与防启发式共谋（Verifier Independence）**：核查机械审计器/测试校验器是否复制了与实现层同源的表面启发式猜测（而非锚定独立的 L1 Schema、物理标准或参考真物）；存在循环共谋即判定 **`VERIFIER_HEURISTIC_ECHO_BLOCKED`（Critical）**；
    - **静默 `catch` 吞错猎杀**：逐行核查 `try / catch` 块是否存在空 `catch {}` 或静默 `return null / [] / '' / false` 掩盖异常的行为；除明确可预期且显式标注 `unknown` 的边界探测外，一律判定 **`SILENT_CATCH_SWALLOW_BLOCKED`（Critical/Important）**。
 5. **Q5 跨层依赖、SSOT 单一事实源、入参纯洁度、原语纯洁度与白名单复核（Axiom 67 / 84 / 89）**：

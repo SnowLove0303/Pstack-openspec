@@ -456,6 +456,41 @@ export function validateCognitiveApprovalAuthenticity(submission) {
   };
 }
 
+const SCRIPT_APPROVAL_FLAG_RE = /\b(?:confirmedByAgent|reviewedByAgent|resolvedByAgent|approvedByAgent)\s*[:=]\s*true\b/;
+const SCRIPT_HARDCODED_VERDICT_RE = /\b(?:status|auditVerdict|verdict)\s*[:=]\s*['"](?:CONFIRMED|APPROVED)['"]/;
+
+/**
+ * Scans scripts (including transient scratch scripts) for attempts to substitute
+ * mechanical scripting for Agent cognitive duties—such as setting Agent approval
+ * flags or hardcoding CONFIRMED/APPROVED verdicts (COGNITIVE_DELEGATION_TO_SCRIPT_BLOCKED).
+ */
+export function scanScriptSubstitutingCognition(sourceCode, filePath = 'script.mjs') {
+  const violations = [];
+  const normalized = String(filePath || '').replace(/\\/g, '/');
+  if (normalized.endsWith('check-problem-brainstorm.mjs')) {
+    return { valid: true, violations };
+  }
+
+  const lines = String(sourceCode || '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*\/\//.test(line)) continue;
+    if (SCRIPT_APPROVAL_FLAG_RE.test(line) || SCRIPT_HARDCODED_VERDICT_RE.test(line)) {
+      violations.push({
+        code: 'COGNITIVE_DELEGATION_TO_SCRIPT_BLOCKED',
+        file: filePath,
+        line: i + 1,
+        message: `Line ${i + 1} sets Agent cognitive approval/verdict inside a script. Cognitive duties cannot be delegated to scripts.`,
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 function runCli() {
   const repoRoot = process.cwd();
   const mirrorPaths = [

@@ -9,7 +9,7 @@
 - **所有源码改动前置通用性论证（Axiom 85）**：禁为具体情境强改源码（含 Fast-Path/Subagent/Swarm）；动码前必过四维论证（情境剥离、不可外部化、通用不变量、$\ge 2$ 正交场景）。
 - **分层与防硬编码铁律（Axiom 84）**：`L1` 存数据/策略/映射，`L2` 核心严禁业务字面量、启发式猜测、DB 直连、克隆与静默 `catch {}`，`L3` ACL 防腐；Class A/B 禁改 L2，Class C 止步 L3，仅 Class D 准入 L2。
 - **高内聚低耦合（Axiom 97）**：按变化率分层内聚（`L1` 策略、`L2` 不变纯算法、`L3` ACL，禁巨石混层）；模块间仅经稳定契约、SSOT API 与 IoC 通信，禁隐式改入参、禁借“解耦”复制同义函数，保留 Category 4 常数白名单。
-- **调用方身份自醒与显式交接状态机（Axiom 98）**：机械挂起需认知介入时禁发第三人称散文，必输出 `AWAITING_CALLER_COGNITIVE_ACTION` 契约（`CALLING_AGENT_YOU`/`AGENT_USER_PROXY` + 禁 `RETRY_MECHANICAL_STEP` + 认知凭证），无凭证重推即 `AGENT_IDENTITY_DRIFT_SPIN_BLOCKED` 熔断；禁临时脚本批量刷绿认知确认或把准备脚本当审计完成。
+- **调用方身份自醒与显式交接状态机（Axiom 98）**：机械挂起需认知介入时禁发第三人称散文，必输出 `AWAITING_CALLER_COGNITIVE_ACTION` 契约（`CALLING_AGENT_YOU`/`AGENT_USER_PROXY` + 禁 `RETRY_MECHANICAL_STEP` + 认知凭证），无凭证重推即 `AGENT_IDENTITY_DRIFT_SPIN_BLOCKED` 熔断；禁写脚本代签或替代认知、禁把准备脚本当审计完成。
 - **项目 `AGENTS.md` 前置门禁（Axiom 95）**：进项目先查根目录 `AGENTS.md`（兼容查 `Agent.md`），缺失或未含 L0–L4 分层与防硬编码红线时必须先补齐落盘为 `AGENTS.md`。
 - **Agent 阶段防绕过与真物对齐（Axiom 86）**：禁机械回退或代签认知阶段；缺陷必入 `[ISSUE-xx]`，有标准物须直读终版实测，禁仅凭退出码 0 交差；机械审计亦可能因版本落后有误，必基于通用性与实际代码逻辑排查，严禁盲从；产物重生成必重审，问题未清零禁交付。
 - **新旧冲突确认（Axiom 87）**：改动与旧逻辑冲突时禁擅自覆盖，立即停等并从**业务角度**说明冲突点与选项请用户裁定。

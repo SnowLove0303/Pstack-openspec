@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scanScriptSubstitutingCognition } from './check-problem-brainstorm.mjs';
 
 const SPECIAL_CASE_LITERAL_RE = /if\s*\([^)]*(?:===|!==|\.includes\()\s*['"](?:case[-_]|issue[-_]|ticket[-_]|sample[-_]|test[-_]?case[-_]|bug[-_])[^'"]+['"]/i;
 const ELSE_IF_LITERAL_RE = /else\s+if\s*\(\s*(?!typeof\b)[^)]*===\s*['"][^'"]+['"]\s*\)/g;
@@ -419,13 +420,15 @@ export function auditFilesForHardcoding(filePaths, repoRoot = process.cwd()) {
     const iocRes = scanLayerDependencyInversion(content, normalized);
     const ptrRes = scanPolicyPointerCoupling(content, normalized);
     const fbRes = scanSilentNumericFallbackDefaults(content, normalized);
+    const cogRes = scanScriptSubstitutingCognition(content, normalized);
     allViolations.push(
       ...specialRes.violations,
       ...staticRes.violations,
       ...mutRes.violations,
       ...iocRes.violations,
       ...ptrRes.violations,
-      ...fbRes.violations
+      ...fbRes.violations,
+      ...cogRes.violations
     );
   }
 
