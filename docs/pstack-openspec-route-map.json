@@ -375,6 +375,16 @@
       "geminiCapability": "Transform narrow tasks into outcome-oriented, expert-depth, outside-judged proposals",
       "geminiModelTier": "pro",
       "verify": "All 4 Ambition axes (altitude, depth, range, outsideJudge) populated"
+    },
+    {
+      "id": "wish-driven-understanding",
+      "source": "workflows/ps-gate1.md",
+      "trigger": "Step 0 Gate 1 ingestion of high-level user wishes and /no-prose anti-wishful-prose scans",
+      "openSpec": "Unpack rawWish into implicitExpectations, assumedInterfaces, and executableVerifiers; block ungrounded wishful prose",
+      "gate": "Enforce WISH_UNDERSTANDING_INCOMPLETE_BLOCKED and WISHFUL_PROSE_RULE_DETECTED",
+      "geminiCapability": "Translate user wishes into grounded RTM contracts and executable verifiers",
+      "geminiModelTier": "pro",
+      "verify": "validateWishUnderstanding and scanWishfulProseRules exit 0"
     }
   ],
   "generalityPolicy": "All Playbook executions must enforce Mechanism-vs-Policy/Data orthogonality, Class A-D triage, L0-L4 boundary discipline, Axiom 85 4D universality justification before source mutation, and Category 4 protocol-invariant whitelist."

@@ -191,6 +191,76 @@ export function validateNoProseAblation(report) {
   };
 }
 
+/**
+ * Validates Wish-Driven Requirement Understanding (Step 0 / Gate 1):
+ * Ensures a user's wish is unpacked into rawWish, implicitExpectations,
+ * SICP-style assumedInterfaces, and executableVerifiers.
+ */
+export function validateWishUnderstanding(record) {
+  const violations = [];
+  if (!record || typeof record !== 'object') {
+    violations.push({
+      code: 'WISH_UNDERSTANDING_INCOMPLETE_BLOCKED',
+      message: 'Wish understanding record must be a structured object.',
+    });
+    return { valid: false, violations };
+  }
+
+  if (!String(record.rawWish || '').trim()) {
+    violations.push({
+      code: 'WISH_UNDERSTANDING_INCOMPLETE_BLOCKED',
+      message: 'Wish understanding must preserve rawWish verbatim.',
+    });
+  }
+
+  for (const field of ['implicitExpectations', 'assumedInterfaces', 'executableVerifiers']) {
+    const arr = Array.isArray(record[field])
+      ? record[field].map((x) => String(x || '').trim()).filter(Boolean)
+      : [];
+    if (arr.length === 0) {
+      violations.push({
+        code: 'WISH_UNDERSTANDING_INCOMPLETE_BLOCKED',
+        message: `Wish understanding missing non-empty '${field}'.`,
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
+const WISHFUL_REMINDER_RE = /(?:请记得|务必注意|尽量保持|不要忘记|千万别|一定要小心|\b(?:please\s+remember\s+to|always\s+remember\s+to|never\s+forget\s+to|try\s+to\s+keep)\b)/i;
+const EXECUTABLE_GROUNDING_RE = /(`[^`]+`|\[JUDGMENT_GATE\]|Exit\s*Code\s*\d+)/i;
+
+/**
+ * Scans agent-facing Markdown rules for ungrounded imperative "wishful prose"
+ * lacking executable anchors (commands/symbols/guards in backticks or [JUDGMENT_GATE]).
+ */
+export function scanWishfulProseRules(markdownText) {
+  const violations = [];
+  const lines = String(markdownText || '').split(/\r?\n/);
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line || line.startsWith('#') || line.startsWith('```')) continue;
+    if (WISHFUL_REMINDER_RE.test(line) && !EXECUTABLE_GROUNDING_RE.test(line)) {
+      violations.push({
+        code: 'WISHFUL_PROSE_RULE_DETECTED',
+        line: i + 1,
+        text: line,
+        message: `Line ${i + 1} contains ungrounded wishful prose without executable anchor or [JUDGMENT_GATE].`,
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
+    violations,
+  };
+}
+
 async function runCli() {
   const args = process.argv.slice(2);
   const upstreamDir =
