@@ -85,9 +85,102 @@ export function checkUiContent(content, filePath = 'component.tsx', options = {}
     });
   }
 
+  // 6. Tailwind Arbitrary Token Drift (hardcoded px/hex in utility classes instead of Design Tokens)
+  const arbitraryTokenMatches = text.match(
+    /class(?:Name)?=["'][^"']*\b(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|w|h|min-w|max-w|text|bg|border|rounded)-\[(?:\d+(?:\.\d+)?px|#[0-9a-fA-F]{3,8})\][^"']*["']/g
+  );
+  if (arbitraryTokenMatches && arbitraryTokenMatches.length > 0) {
+    violations.push({
+      code: 'UI_TAILWIND_ARBITRARY_TOKEN_DRIFT_BLOCKED',
+      file: filePath,
+      message: 'Arbitrary Tailwind px/hex utility detected. Use semantic shadcn/Tailwind Design Tokens instead.',
+    });
+  }
+
+  // 7. Computer Use / Accessibility Tree Readiness: non-semantic clickable <div>/<span> without role
+  const nonSemanticClickable = /<(?:div|span)\b(?![^>]*\brole\s*=)[^>]*\b(?:onClick|@click)\s*=/i.test(text);
+  if (nonSemanticClickable) {
+    violations.push({
+      code: 'UI_COMPUTER_NON_SEMANTIC_INTERACTIVE_BLOCKED',
+      file: filePath,
+      message: 'Interactive <div>/<span> lacks semantic role/button element, breaking Accessibility Tree & Computer Use locators.',
+    });
+  }
+
   return {
     valid: violations.length === 0,
     mode,
+    violations,
+  };
+}
+
+const VALID_MCP_DRIVERS = new Set(['playwright-mcp', 'chrome-devtools-mcp', 'browser-subagent']);
+
+/**
+ * Validates the 5-layer shadcn + Tailwind + Computer UI acceptance evidence contract.
+ */
+export function validateUiComputerAcceptanceReport(report) {
+  const violations = [];
+  if (!report || typeof report !== 'object') {
+    violations.push({
+      code: 'UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED',
+      message: 'Acceptance report must be a structured object covering all 5 UI verification layers.',
+    });
+    return { valid: false, violations };
+  }
+
+  const requiredLayers = [
+    'staticContract',
+    'componentIsolation',
+    'accessibilityTree',
+    'visualRegression',
+    'computerRuntime',
+  ];
+
+  for (const layer of requiredLayers) {
+    if (!report[layer] || report[layer].passed !== true) {
+      violations.push({
+        code: 'UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED',
+        layer,
+        message: `Missing or failed UI acceptance layer: ${layer}.`,
+      });
+    }
+  }
+
+  if (report.accessibilityTree && Number(report.accessibilityTree.a11yViolations ?? -1) !== 0) {
+    violations.push({
+      code: 'UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED',
+      layer: 'accessibilityTree',
+      message: `Expected a11yViolations === 0, got ${report.accessibilityTree.a11yViolations}.`,
+    });
+  }
+
+  if (report.computerRuntime) {
+    if (Number(report.computerRuntime.consoleErrors ?? -1) !== 0) {
+      violations.push({
+        code: 'UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED',
+        layer: 'computerRuntime',
+        message: `Expected consoleErrors === 0, got ${report.computerRuntime.consoleErrors}.`,
+      });
+    }
+    if (Number(report.computerRuntime.networkFailures ?? -1) !== 0) {
+      violations.push({
+        code: 'UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED',
+        layer: 'computerRuntime',
+        message: `Expected networkFailures === 0, got ${report.computerRuntime.networkFailures}.`,
+      });
+    }
+    if (!VALID_MCP_DRIVERS.has(String(report.computerRuntime.mcpDriver || '').trim())) {
+      violations.push({
+        code: 'UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED',
+        layer: 'computerRuntime',
+        message: 'computerRuntime.mcpDriver must be one of playwright-mcp | chrome-devtools-mcp | browser-subagent.',
+      });
+    }
+  }
+
+  return {
+    valid: violations.length === 0,
     violations,
   };
 }
@@ -124,7 +217,27 @@ export function scanUiDirectory(rootDir, options = {}) {
   };
 }
 
-function runCli() {
+function runCli(argv = process.argv.slice(2)) {
+  const reportIdx = argv.indexOf('--acceptance-report');
+  if (reportIdx !== -1 && argv[reportIdx + 1]) {
+    const reportPath = path.resolve(argv[reportIdx + 1]);
+    console.log('=== Automated L2 UI Computer Acceptance Guard ===');
+    if (!existsSync(reportPath)) {
+      console.error(`[FAIL] UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED: Report not found: ${reportPath}`);
+      process.exit(1);
+    }
+    const report = JSON.parse(readFileSync(reportPath, 'utf8'));
+    const res = validateUiComputerAcceptanceReport(report);
+    if (!res.valid) {
+      for (const v of res.violations) {
+        console.error(`[FAIL] ${v.code}: ${v.message}`);
+      }
+      process.exit(1);
+    }
+    console.log('[PASS] All 5 shadcn + Tailwind + Computer UI acceptance layers verified.');
+    process.exit(0);
+  }
+
   const repoRoot = process.cwd();
   const result = scanUiDirectory(repoRoot);
 

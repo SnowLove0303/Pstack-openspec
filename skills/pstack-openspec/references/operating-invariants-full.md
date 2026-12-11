@@ -996,6 +996,9 @@
    - **许愿式需求理解与反许愿式散文落地 (`WISH_UNDERSTANDING_INCOMPLETE_BLOCKED`, `WISHFUL_PROSE_RULE_DETECTED`)**：Step 0 接收用户宏观“许愿”时，须结构化提炼 `rawWish`、`implicitExpectations`、`assumedInterfaces`（理想原语先行）与 `executableVerifiers`；规则与规格落地严禁仅写无可执行锚点的空洞祈使句（Markdown 里的许愿），必须绑定代码/类型/L2 守卫/测试或 `[JUDGMENT_GATE]`。
    - **L2 零 L1 策略指向、禁魔数静默兜底与全量聚合诊断 (`L2_TO_L1_POLICY_POINTER_BLOCKED`, `SILENT_FALLBACK_DEFAULT_BLOCKED`, `SINGLE_ERROR_FAIL_FAST_DIAGNOSTIC_BLOCKED`)**：L2 通用核心严禁按具体 L1 规则名做条件分派（须经通用规则解释器/算子表消费），严禁对拓扑/契约参数使用魔数默认值静默兜底（须 Fail-Closed 与 SSOT 写入即自检），且前置校验须采用 `AGGREGATED_ALL` 一次性输出全量结构化诊断。
    - **认知职责不可脚本替代原则 (`COGNITIVE_DELEGATION_TO_SCRIPT_BLOCKED`)**：凡工作流中划归 Agent 认知处理的环节（语义分类、脏内容重整、批量审批、真物审计），严禁 Agent 编写脚本（含临时 `scratch/` 脚本）代签 `confirmedByAgent` / `reviewedByAgent` 或硬编码 `CONFIRMED` / `APPROVED` 结论；脚本仅限只读提取、格式校验与暴露冲突。
+99. **`shadcn/ui + Tailwind CSS + Computer` 强制 UI 开发与五层验收公理 (`UI_SHADCN_TAILWIND_COMPUTER_MANDATORY_PROTOCOL`)**：
+   - **强制开发底座**：凡 Agent 执行任何前端 / UI 开发与界面改版任务，**必须**采用 `shadcn/ui + Tailwind CSS` 语义 Token 体系（优先通过 `shadcn` MCP / CLI 复用注册表原语），严禁任意像素/十六进制值漂移（`UI_TAILWIND_ARBITRARY_TOKEN_DRIFT_BLOCKED`）与缺乏语义 `role` 的可点击 `<div>`/`<span>`（`UI_COMPUTER_NON_SEMANTIC_INTERACTIVE_BLOCKED`）；
+   - **五层 Computer 验收门禁**：交付前必须通过 `L1` 静态契约（`guard:ui-slop`）→ `L2` 组件五态与隔离交互 → `L3` 语义无障碍树（`a11yViolations === 0`）→ `L4` 桌面端视觉回归（`1440×900` / `light/dark`）→ `L5` Computer 真机运行态（`Playwright MCP` / `Chrome DevTools MCP` / `browser` 子代理实测 `consoleErrors === 0` 且 `networkFailures === 0`），缺一不可（`UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED`）；可通过 `/ui-dev` 唤起完整执行流。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

@@ -29,6 +29,7 @@
 - **减少对抗、用户便利优先**：遇到环境或权限阻塞时，严禁反复解释拉扯；能由 Agent 前置铺平的步骤先行打通，确需人工配合的环节将用户操作压缩至最少（如直达链接或单次点击），并以实测连通收尾。
 - **任何任务均须优先查阅 `Ps-openspec` 工具索引并按需调用**，严禁忽视既有工具或另立临时脚本：
   - **工具与技能总索引**：`~/.gemini/ps-toolbox-index.json`（及本机私有 `~/.gemini/ps-toolbox/local-index.json`）
+  - **UI 开发强制铁律**：凡前端/UI 开发必用 `shadcn + Tailwind + Computer` 五层验收体系（`~/.gemini/ps-hub/skills/ui-ux-design-engineering/SKILL.md` / `/ui-dev`），未过 `guard:ui-slop` 与真机无障碍/Console/Network 0 报错禁交付。
   - **操作纪律全量库**：`~/.gemini/ps-hub/skills/pstack-openspec/references/operating-invariants-full.md`
   - **两阶双轨审计防线**：Step 1 跑 `~/.gemini/ps-hub/scripts/check-*.mjs`（0 Token 门禁）；Step 2 对照 Specs 核销，高争议按需 `/interrogate`。
 

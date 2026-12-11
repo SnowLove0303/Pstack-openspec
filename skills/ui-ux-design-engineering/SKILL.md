@@ -193,3 +193,28 @@ description: "融合 pbakaus/impeccable (115k+ Stars)、nextlevelbuilder/ui-ux-p
 - `UI_SLOP_EYEBROW_CLUTTER_BLOCKED`（标题上方冗余 Eyebrow/Kicker 眉标）
 - `UI_SLOP_VERBOSE_PROSE_BLOCKED`（操作组件内冗长废话解释段落）
 - `UI_SLOP_PURPLE_GLOW_CLICHE_BLOCKED`（廉价紫黑发光渐变模板）
+- `UI_TAILWIND_ARBITRARY_TOKEN_DRIFT_BLOCKED`（Tailwind 任意像素/十六进制色值漂移）
+- `UI_COMPUTER_NON_SEMANTIC_INTERACTIVE_BLOCKED`（缺少语义 `role` 的可点击 `<div>`/`<span>`，破坏无障碍树与 Computer Use 定位）
+
+---
+
+## 🖥️ 八、 `shadcn/ui + Tailwind CSS + Computer` UI 开发与五层验收执行体系（强制标准）
+
+凡 Agent 执行任何前端 / UI 开发、重构或界面改版任务，**必须**遵循以下标准体系并通过五层验收方可交付：
+
+### 1. 标准开发底座
+- **组件与注册表**：优先使用 `shadcn/ui`（Radix UI / Base UI 原语 + `components.json`）；如宿主支持，优先接入 **Official `shadcn` MCP Server** 与 `shadcn` CLI，严禁手造破坏键盘/焦点的劣质交互原语。
+- **Tailwind 语义 Token 纪律**：统一使用语义化变量与标准刻度（`bg-background`、`text-foreground`、`p-4`、`gap-2`），严禁 `p-[13px]`、`bg-[#123456]` 等任意值漂移。
+- **Computer Use 语义就绪**：所有交互控件必须拥有原生语义标签（`<button>` / `<a>` / `<input>`）或显式 ARIA `role` 与可访问名称（`aria-label` / 可见文本），确保 `Playwright MCP` / `browser` 子代理可通过无障碍树稳定定位。
+
+### 2. 五层 UI 验收门禁（L1 → L5 缺一不可）
+| 层级 | 验收内容 | 核心工具与硬指标 |
+| :--- | :--- | :--- |
+| **L1 静态契约与防漂移** | TypeScript + `guard:ui-slop` / `@shadcn/lint` | 0 Tailwind 任意值漂移、0 AI-Slop、0 非语义可点击 `<div>` |
+| **L2 组件隔离交互** | 五态完备性与复合组件状态机 | Storybook + Vitest `play` 或组件单测全绿 |
+| **L3 语义树与无障碍** | ARIA 角色结构、焦点环、对比度 | `axe-core` 0 严重违规，Playwright Aria Snapshot 清晰 |
+| **L4 视觉与桌面响应式** | Desktop（`1440×900` / `1280×800`）与 `light/dark` 主题 | Playwright 截图 / Chromatic / Percy，0 遮挡/截断/溢出 |
+| **L5 Computer 真机运行态** | 真实浏览器主流程操作 + 运行时遥测 | `Playwright MCP` / `Chrome DevTools MCP` / `browser` 子代理实测：`consoleErrors === 0` 且 `networkFailures === 0` |
+
+### 3. 五层验收报告机器核销
+验收证据可通过 `node scripts/check-ui-slop.mjs --acceptance-report <report.json>`（`validateUiComputerAcceptanceReport`）执行 Fail-Closed 校验，任一层缺失或报错计数非零即阻断（`UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED`, Exit Code 1）。

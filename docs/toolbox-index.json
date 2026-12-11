@@ -24,7 +24,7 @@
     },
     {
       "id": "ui-ux-design-engineering",
-      "triggers": ["ui", "ux", "frontend", "css", "design", "distill", "wcag", "界面", "前端"],
+      "triggers": ["ui", "ux", "frontend", "css", "design", "distill", "wcag", "shadcn", "tailwind", "computer", "playwright", "ui-dev", "界面", "前端"],
       "path": "~/.gemini/ps-hub/skills/ui-ux-design-engineering/SKILL.md",
       "script": "~/.gemini/ps-hub/scripts/check-ui-slop.mjs"
     },
