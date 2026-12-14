@@ -90,6 +90,7 @@ Agent 必须亲自读取每个变动文件的完整源码与 `diff`，在逐段�
 4. **Q4 机械替代 Agent 认知 & 静默吞错黑洞审计（Axiom 86 & Fail-Closed）**：
    - **防机械绕过认知**：核查多阶段工作流中声明由 `Agent` 认知处理的节点，是否存在机械脚本默认分支静默回退、绕过策略库查询、或脚本自动代签 `reviewedByAgent: true` / `confirmedByAgent: true` 等伪造凭证行为；存在即判定 **`COGNITIVE_STAGE_BYPASSED_BLOCKED`** / **`COGNITIVE_DELEGATION_TO_SCRIPT_BLOCKED`（Critical）**；
    - **校验独立性与防启发式共谋（Verifier Independence）**：核查机械审计器/测试校验器是否复制了与实现层同源的表面启发式猜测（而非锚定独立的 L1 Schema、物理标准或参考真物）；存在循环共谋即判定 **`VERIFIER_HEURISTIC_ECHO_BLOCKED`（Critical）**；
+   - **测试篡改与全改动 `Why` 对抗性审计（Anti-Test-Weakening & Why Adversarial Audit）**：对所有业务与测试 `git diff` 逐项追问 **Why 必须改动（绑定 `REQ/ISSUE`）** 与 **Why 不会造成跨批次静默回归**；严禁顺手改未授权旧逻辑（`CROSS_BATCH_SCOPE_DRIFT_BLOCKED`）或通过 `.skip`/删减/放宽断言换取假绿灯（`TEST_ASSERTION_WEAKENING_BLOCKED`、`WHY_ADVERSARIAL_AUDIT_MISSING_BLOCKED`）；
    - **静默 `catch` 吞错猎杀**：逐行核查 `try / catch` 块是否存在空 `catch {}` 或静默 `return null / [] / '' / false` 掩盖异常的行为；除明确可预期且显式标注 `unknown` 的边界探测外，一律判定 **`SILENT_CATCH_SWALLOW_BLOCKED`（Critical/Important）**。
 5. **Q5 跨层依赖、SSOT 单一事实源、入参纯洁度、原语纯洁度与白名单复核（Axiom 67 / 84 / 89）**：
    - **单一事实源与防函数克隆（SSOT）**：检查新增函数、常量、枚举或映射表是否已在全仓权威模块定义；若本该通过函数/API 获取却复制粘贴同名函数或重写映射表，判定 **`SSOT_DUPLICATION_BLOCKED`（Critical/Important）**；
@@ -114,8 +115,8 @@ Agent 必须亲自读取每个变动文件的完整源码与 `diff`，在逐段�
 
 ```markdown
 ### 1. 变动文件逐项审计表（Q1–Q5 语义审阅）
-| 变动文件 | 总行数 | 六元层级 | 问题分类 (A-D) | Q1 剥离测试 | Q2 通用性论证 | Q4/Q5 认知防绕过、静默吞错、SSOT 与依赖边界 | 严重度 | 裁决 (`PASS`/`BLOCK`) & 迁移建议 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 变动文件 | 总行数 | 六元层级 | 问题分类 (A-D) | Q1 剥离测试 | Q2 通用性论证 | Why 对抗性归因 (`REQ/ISSUE` + 防静默回归反证) | Q4/Q5 认知防绕过、测试完整性与依赖边界 | 严重度 | 裁决 (`PASS`/`BLOCK`) & 迁移建议 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
 ### 2. 逐文件逐段代码覆盖台账与深度剖析表（`1..totalLines` 零盲区凭证）
 | 文件 (`file`) | 行区间 (`Lstart-Lend`) | 代码段职责 / 函数块 | 六元归属 | 跨段数据流、状态突变与错误传播穿透 | Q1–Q5 靶标命中与语义剖析 | 段级裁决 (`PASS`/`BLOCK`) & 重构锚点 |

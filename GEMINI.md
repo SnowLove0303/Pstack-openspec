@@ -15,13 +15,13 @@
 - **新旧冲突确认（Axiom 87）**：改动与旧逻辑冲突时禁擅自覆盖，立即停等并从**业务角度**说明冲突点与选项请用户裁定。
 - **质疑升级与记忆（Axiom 88）**：用户质疑/愤怒视为系统问题，必追问 `Why`、防再发根治、逐项审计并沉淀项目记忆。
 - **人机协同与 Agent 代理等价（Axiom 89）**：以人机交互为基准，对需人操作节点提供同契约校验且留痕的 Agent 代理通道。
-- **遇错强停（Axiom 90）**：跑通用工作流报错时禁改源码重跑，停手向用户做通用性分析并获批后方可动码。
-- **文件治理（Axiom 94）**：项目产出（代码/报告/脚本/规格/交付物）禁入线程或 `brain/` 目录，必入项目合适目录。
+- **遇错强停（Axiom 90）**：通用工作流报错禁改源码重跑，先停手做通用性分析并获批再动码。
+- **文件治理（Axiom 94）**：项目产出禁入线程或 `brain/` 目录，必入项目合适目录。
 1. **Step 0【门禁 1：需求全量确认门禁】**：100% 留存原话，建 1:1 RTM 与《前瞻提案》。**门禁 1 绝对物理绝缘禁令**：严禁讨论实现细节或列出拟变文件，停等确认；**问题类任务分流（Problem-Task Gate）**：含缺陷/报错建《详细问题清单》（`[ISSUE-01]..[ISSUE-K]`），未裁定项须显式反问。
 2. **Step 1【底座感知】**：只读探查，查 `~/.gemini/pstack-openspec-route-map.json` 锚定剧本，禁写业务代码。
 3. **Step 2【门禁 2：Ps-openspec 规格立法门禁】**：**门禁 2 核心法定宗旨**：呈报 OpenSpec 四资产与【双清单】（拟变因果 + 保持现状），问题任务按 `[ISSUE-xx]` 建原子块（禁打包）。**门禁 2 施工硬阻断禁令**：获批前禁改源码。
-4. **Step 3【单步施工】**：`tasks.md` 执行 `[-]` 单焦点锁；改码优先 `vscode-review`；`--max-warnings=0` 且退码 0 方可 `[x]`。
-5. **Step 4–5【核销归档】**：`git diff` 审计并 Commit；交付附 **1:1 双向核销清算表**（`[Measured]` 退码 0）与 `openspec validate --all --strict`；问题任务附**《问题清单逐项审计对照确认表》**并跑通 `check-issue-clearance.mjs` / `check-problem-ledger-ruling.mjs`；两碰问题下沉为 L1/L2 门禁。
+4. **Step 3【单步施工】**：`tasks.md` 执行 `[-]` 单焦点锁；改码优先 `vscode-review`；禁顺手改未授权旧逻辑或放宽测试断言；`--max-warnings=0` 且退码 0 方可 `[x]`。
+5. **Step 4–5【核销归档】**：对所有改动做 **`Why` 对抗性审计** 并 `git diff` Commit；附 **1:1 双向核销表**（`[Measured]` 退码 0）与 `openspec validate --all --strict`；问题任务附**《问题清单逐项审计对照确认表》**并过 `check-issue-clearance.mjs` / `check-problem-ledger-ruling.mjs`；两碰问题下沉 L1/L2。
    - **任务后改进建议**：按 `recursive-self-improvement-protocol.md` 呈报《改进总结建议》，获批后**优先下沉 L2 脚本或按需 Skill**（禁向 `GEMINI.md` 堆细则）并提交 PR。
 
 ## 2. 唯一工具路由与交互思维铁律 (按需索引调用，0 常驻冗余)

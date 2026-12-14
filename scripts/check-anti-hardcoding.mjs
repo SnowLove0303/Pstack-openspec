@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanScriptSubstitutingCognition } from './check-problem-brainstorm.mjs';
+import { getGitTestDiffs, scanTestDiffForTampering } from './check-diff-regression-and-tampering.mjs';
 
 const SPECIAL_CASE_LITERAL_RE = /if\s*\([^)]*(?:===|!==|\.includes\()\s*['"](?:case[-_]|issue[-_]|ticket[-_]|sample[-_]|test[-_]?case[-_]|bug[-_])[^'"]+['"]/i;
 const ELSE_IF_LITERAL_RE = /else\s+if\s*\(\s*(?!typeof\b)[^)]*===\s*['"][^'"]+['"]\s*\)/g;
@@ -620,6 +621,11 @@ function runCli() {
   if (useGitDiff) {
     const changedFiles = getGitChangedFiles(repoRoot);
     const res = auditFilesForHardcoding(changedFiles, repoRoot);
+    const testDiffs = getGitTestDiffs(repoRoot);
+    for (const { file, diffText } of testDiffs) {
+      res.violations.push(...scanTestDiffForTampering(diffText, file).violations);
+    }
+    res.valid = res.violations.length === 0;
     if (!res.valid) {
       for (const v of res.violations) {
         console.error(`[FAIL] ${v.code} (${v.file}): ${v.message}`);

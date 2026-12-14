@@ -156,6 +156,7 @@ export function syncAllToGlobal(targetRoot = globalGeminiRoot) {
     'check-drawio-model.mjs',
     'check-agent-lifecycle.mjs',
     'check-anti-hardcoding.mjs',
+    'check-diff-regression-and-tampering.mjs',
     'check-problem-brainstorm.mjs',
     'check-secret-privacy.mjs',
     'check-problem-ledger-ruling.mjs',

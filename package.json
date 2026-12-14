@@ -31,6 +31,7 @@
     "guard:privacy": "node scripts/check-secret-privacy.mjs",
     "guard:problem-ruling": "node scripts/check-problem-ledger-ruling.mjs",
     "guard:single-entry-hub": "node scripts/check-single-entry-hub.mjs",
+    "guard:diff-regression": "node scripts/check-diff-regression-and-tampering.mjs",
     "guard:maintenance": "node scripts/check-maintenance-enforcement.mjs"
   },
   "packageManager": "pnpm@11.7.0"

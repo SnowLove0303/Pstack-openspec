@@ -73,6 +73,7 @@
     "singleEntryHub": "~/.gemini/ps-hub/scripts/check-single-entry-hub.mjs",
     "uiSlop": "~/.gemini/ps-hub/scripts/check-ui-slop.mjs",
     "antiHardcoding": "~/.gemini/ps-hub/scripts/check-anti-hardcoding.mjs",
+    "diffRegression": "~/.gemini/ps-hub/scripts/check-diff-regression-and-tampering.mjs",
     "secretPrivacy": "~/.gemini/ps-hub/scripts/check-secret-privacy.mjs",
     "drawioModel": "~/.gemini/ps-hub/scripts/check-drawio-model.mjs",
     "blindAudit": "~/.gemini/ps-hub/scripts/check-blind-audit.mjs",

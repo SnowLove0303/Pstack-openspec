@@ -999,6 +999,10 @@
 99. **`shadcn/ui + Tailwind CSS + Computer` 强制 UI 开发与五层验收公理 (`UI_SHADCN_TAILWIND_COMPUTER_MANDATORY_PROTOCOL`)**：
    - **强制开发底座**：凡 Agent 执行任何前端 / UI 开发与界面改版任务，**必须**采用 `shadcn/ui + Tailwind CSS` 语义 Token 体系（优先通过 `shadcn` MCP / CLI 复用注册表原语），严禁任意像素/十六进制值漂移（`UI_TAILWIND_ARBITRARY_TOKEN_DRIFT_BLOCKED`）与缺乏语义 `role` 的可点击 `<div>`/`<span>`（`UI_COMPUTER_NON_SEMANTIC_INTERACTIVE_BLOCKED`）；
    - **五层 Computer 验收门禁**：交付前必须通过 `L1` 静态契约（`guard:ui-slop`）→ `L2` 组件五态与隔离交互 → `L3` 语义无障碍树（`a11yViolations === 0`）→ `L4` 桌面端视觉回归（`1440×900` / `light/dark`）→ `L5` Computer 真机运行态（`Playwright MCP` / `Chrome DevTools MCP` / `browser` 子代理实测 `consoleErrors === 0` 且 `networkFailures === 0`），缺一不可（`UI_COMPUTER_ACCEPTANCE_INCOMPLETE_BLOCKED`）；可通过 `/ui-dev` 唤起完整执行流。
+100. **跨批次防静默回归、禁测试篡改与全改动 `Why` 对抗性审计公理 (`CROSS_BATCH_REGRESSION_&_WHY_ADVERSARIAL_AUDIT_PROTOCOL`)**：
+   - **禁顺手改旧逻辑与范围漂移锁**：严禁在多轮迭代中擅自改动未获 Gate 2 授权的既有正确逻辑（`CROSS_BATCH_SCOPE_DRIFT_BLOCKED`）；
+   - **禁放宽/篡改测试断言**：严禁通过 `.skip`/`.only`、空 `catch {}` 或把严格断言降级为 `toBeTruthy`/`assert.ok` 来换取假绿灯（`TEST_TAMPERING_SKIP_OR_ONLY_BLOCKED`、`TEST_ASSERTION_WEAKENING_BLOCKED`、`TEST_SILENT_SWALLOW_BLOCKED`），由 `scripts/check-diff-regression-and-tampering.mjs` 及 `check-anti-hardcoding.mjs --git-diff` 机械拦截；
+   - **所有代码改动强制 `Why` 对抗性审计**：每轮交付与 `/ortho-audit` / `/ps-verify` 必须对全部代码改动（含业务源码与测试文件）逐项执行 **`Why` 对抗性审计**（关联 `REQ/ISSUE` + 为何非改不可 + 为何不造成跨批次静默回归的反证 + 测试完整性裁决），缺失即阻断（`WHY_ADVERSARIAL_AUDIT_MISSING_BLOCKED`）。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：
