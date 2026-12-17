@@ -57,6 +57,7 @@ test('sync-to-dsh installs a complete idempotent Single-Entry Hub', () => {
     assert.match(agents, /先用 DSH `skill` 工具加载唯一模型可见入口 `orbitstack-pstack-openspec`/);
     assert.match(agents, /`~\/\.dsh\/ps-hub\/`/);
     assert.doesNotMatch(agents, /~\/\.gemini\/ps-hub/);
+    assert.doesNotMatch(agents, /@ember|models\/muse-ember-1\.1/);
     assert.ok(Buffer.byteLength(agents, 'utf8') < 65536, 'generated DSH global instructions exceed DSH budget');
 
     const index = JSON.parse(readFileSync(path.join(tempRoot, 'ps-toolbox-index.json'), 'utf8'));

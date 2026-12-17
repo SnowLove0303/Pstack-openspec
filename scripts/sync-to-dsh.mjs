@@ -44,6 +44,10 @@ export function buildDshGlobalInstructions(gemini) {
     '改码优先 `vscode-review`；',
     '改码后用 `git diff` 检阅（`code --reuse-window --diff <base> <proposed>` 可用时用之；DSH 无 `review_diff_in_vscode` 时如实说明）；',
   );
+  text = text.replace(
+    /，Subagent 默认 `Model: "@ember"`、Swarm 默认 `model: "models\/muse-ember-1\.1"`（按 `route-map\.json` 兜底）。/,
+    '，并按 `route-map.json` 与 DSH 默认模型配置选型。',
+  );
 
   const reusePattern = /^- \*\*复用优先\*\*：.*$/m;
   if (!reusePattern.test(text) || text.includes('~/.gemini/')) {
