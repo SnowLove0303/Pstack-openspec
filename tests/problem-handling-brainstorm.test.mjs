@@ -6,6 +6,7 @@ import {
   AXIOM_79_REQUIRED_TOKENS,
   validateProblemBrainstormRecord,
 } from '../scripts/check-problem-brainstorm.mjs';
+import { readGovernanceCorpus } from '../scripts/governance-corpus.mjs';
 
 const REPO_ROOT = process.cwd();
 
@@ -91,7 +92,9 @@ test('validateProblemBrainstormRecord accepts complete L1 brainstorm record with
 
 test('Axiom 79 parity across GEMINI.md, pstack-openspec, ai-harness-openspec, and worker.md', () => {
   for (const relPath of ['GEMINI.md', 'skills/pstack-openspec/SKILL.md', 'skills/ai-harness-openspec/SKILL.md']) {
-    const content = readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
+    const content = relPath === 'GEMINI.md'
+      ? readGovernanceCorpus(REPO_ROOT)
+      : readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
     for (const token of AXIOM_79_REQUIRED_TOKENS) {
       assert.ok(content.includes(token), `${relPath} missing Axiom 79 token: ${token}`);
     }

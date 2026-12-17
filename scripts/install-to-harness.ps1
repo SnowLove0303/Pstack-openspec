@@ -5,7 +5,7 @@ param (
     [string]$TargetDir = (Get-Location).Path,
 
     [Parameter(Mandatory = $false)]
-    [ValidateSet("agents", "gemini", "claude", "cursor", "all")]
+    [ValidateSet("agents", "gemini", "claude", "cursor", "dsh", "all")]
     [string]$SkillLocation = "agents",
 
     [Parameter(Mandatory = $false)]
@@ -78,7 +78,8 @@ $skillTargets = switch ($SkillLocation) {
     "gemini" { @((Join-Path $TargetDir ".gemini\skills")) }
     "claude" { @((Join-Path $TargetDir ".claude\skills")) }
     "cursor" { @((Join-Path $TargetDir ".cursor\skills")) }
-    "all" { @((Join-Path $TargetDir ".agents\skills"),(Join-Path $TargetDir ".gemini\skills"),(Join-Path $TargetDir ".claude\skills"),(Join-Path $TargetDir ".cursor\skills")) }
+    "dsh" { @((Join-Path $TargetDir ".dsh\skills")) }
+    "all" { @((Join-Path $TargetDir ".agents\skills"),(Join-Path $TargetDir ".gemini\skills"),(Join-Path $TargetDir ".claude\skills"),(Join-Path $TargetDir ".cursor\skills"),(Join-Path $TargetDir ".dsh\skills")) }
 }
 
 $openSpecTools = switch ($SkillLocation) {
@@ -86,8 +87,15 @@ $openSpecTools = switch ($SkillLocation) {
     "gemini" { "gemini" }
     "claude" { "claude" }
     "cursor" { "cursor" }
+    "dsh" { "agents" }
     "all" { "codex,gemini,claude,cursor" }
 }
+
+$openSpecSkillTargets = @(
+    $skillTargets | ForEach-Object {
+        if ($_ -match [regex]::Escape('.dsh\skills')) { Join-Path $TargetDir ".agents\skills" } else { $_ }
+    } | Select-Object -Unique
+)
 
 $openSpecCommand = Get-Command openspec -ErrorAction SilentlyContinue
 if (!$openSpecCommand) { throw "OpenSpec CLI is required. Install @fission-ai/openspec, then retry: npm install -g @fission-ai/openspec" }
@@ -120,7 +128,7 @@ if ($contextExitCode -eq 0) {
 }
 
 $needsOpenSpecSetup = $contextExitCode -ne 0
-foreach ($skillsRoot in $skillTargets) {
+foreach ($skillsRoot in $openSpecSkillTargets) {
     $openSpecSkillDirs = @(Get-ChildItem -LiteralPath $skillsRoot -Directory -Filter 'openspec-*' -ErrorAction SilentlyContinue)
     if ($openSpecSkillDirs.Count -eq 0) { $needsOpenSpecSetup = $true }
 }
@@ -140,7 +148,7 @@ $resolvedOpenSpecRoot = [IO.Path]::GetFullPath($contextJson.root.path).TrimEnd('
 if (!(Test-SamePath $resolvedOpenSpecRoot $TargetDir)) {
     throw "OpenSpec root mismatch after setup. Expected $TargetDir, got $($contextJson.root.path)"
 }
-foreach ($skillsRoot in $skillTargets) {
+foreach ($skillsRoot in $openSpecSkillTargets) {
     $openSpecSkillDirs = @(Get-ChildItem -LiteralPath $skillsRoot -Directory -Filter 'openspec-*' -ErrorAction SilentlyContinue)
     if ($openSpecSkillDirs.Count -eq 0) { throw "OpenSpec skills were not installed under $skillsRoot" }
 }
@@ -182,6 +190,8 @@ try {
     foreach ($skillsRoot in $skillTargets) {
         $adapterSource = if ($skillsRoot -match [regex]::Escape('.gemini\skills')) {
             Join-Path $repoRoot "orbitstack-gemini"
+        } elseif ($skillsRoot -match [regex]::Escape('.dsh\skills')) {
+            Join-Path $repoRoot "orbitstack-dsh"
         } else {
             Join-Path $repoRoot "orbitstack-codex"
         }
@@ -200,7 +210,9 @@ try {
         Copy-Item -LiteralPath $adapterSource -Destination $adapterTarget -Recurse
     }
 
-    $rulesFile = if (Test-Path -LiteralPath (Join-Path $TargetDir "GEMINI.md")) {
+    $rulesFile = if ($SkillLocation -eq 'dsh') {
+        Join-Path $TargetDir "AGENTS.md"
+    } elseif (Test-Path -LiteralPath (Join-Path $TargetDir "GEMINI.md")) {
         Join-Path $TargetDir "GEMINI.md"
     } elseif (Test-Path -LiteralPath (Join-Path $TargetDir "AGENTS.md")) {
         Join-Path $TargetDir "AGENTS.md"
@@ -212,6 +224,8 @@ try {
 
     $targetSkillRel = if ($SkillLocation -eq 'gemini') {
         ".gemini/skills/orbitstack-pstack-openspec/SKILL.md"
+    } elseif ($SkillLocation -eq 'dsh') {
+        ".dsh/skills/orbitstack-pstack-openspec/SKILL.md"
     } else {
         ".agents/skills/orbitstack-pstack-openspec/SKILL.md"
     }

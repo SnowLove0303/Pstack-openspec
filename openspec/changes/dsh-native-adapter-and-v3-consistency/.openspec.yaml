@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-17
+goal: Add native DeepSeek Harness support and make the v3.00 CI, all guards, and
+  strict OpenSpec validation green.

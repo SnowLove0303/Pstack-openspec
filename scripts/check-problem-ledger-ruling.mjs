@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGovernanceCorpus } from './governance-corpus.mjs';
 
 // @PROTOCOL_INVARIANT_ALLOWLIST
 export const AXIOM_80_REQUIRED_TOKENS = [
@@ -329,10 +330,12 @@ function runCli() {
       violations.push(`Missing constitutional mirror: ${relPath}`);
       continue;
     }
-    const content = readFileSync(absPath, 'utf8');
+    const isEntry = relPath === 'GEMINI.md';
+    const content = isEntry ? readGovernanceCorpus(repoRoot) : readFileSync(absPath, 'utf8');
+    const label = isEntry ? 'governance corpus' : relPath;
     for (const token of [...AXIOM_80_REQUIRED_TOKENS, ...AXIOM_81_REQUIRED_TOKENS]) {
       if (!content.includes(token)) {
-        violations.push(`${relPath} missing Axiom 80/81 token: ${token}`);
+        violations.push(`${label} missing Axiom 80/81 token: ${token}`);
       }
     }
   }

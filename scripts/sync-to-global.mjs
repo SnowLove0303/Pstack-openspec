@@ -15,7 +15,7 @@ function sha256(content) {
   return createHash('sha256').update(content).digest('hex');
 }
 
-function syncFile(src, dest) {
+export function syncFile(src, dest) {
   if (dest.toLowerCase().includes('.codex')) {
     throw new Error(`Safety Violation: Attempted to write to protected Codex path: ${dest}`);
   }
@@ -36,7 +36,7 @@ function syncFile(src, dest) {
   return true;
 }
 
-function syncDirectory(srcDir, destDir) {
+export function syncDirectory(srcDir, destDir) {
   if (destDir.toLowerCase().includes('.codex')) {
     throw new Error(`Safety Violation: Attempted to write to protected Codex path: ${destDir}`);
   }
@@ -161,6 +161,8 @@ export function syncAllToGlobal(targetRoot = globalGeminiRoot) {
     'check-secret-privacy.mjs',
     'check-problem-ledger-ruling.mjs',
     'drawio-toolkit.mjs',
+    'governance-corpus.mjs',
+    'check-maintenance-enforcement.mjs',
   ];
   for (const s of scriptsToSync) {
     const sSrc = join(repoRoot, 'scripts', s);

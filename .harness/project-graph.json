@@ -156,10 +156,12 @@
       "paths": [
         "orbitstack-gemini",
         "orbitstack-codex",
+        "orbitstack-dsh",
         "packages"
       ],
       "entryPoints": [
         "orbitstack-gemini",
+        "orbitstack-dsh",
         "packages"
       ],
       "dependencies": [
@@ -189,6 +191,8 @@
       ],
       "entryPoints": [
         "scripts/tests/gemini-adapter.test.mjs",
+        "scripts/tests/dsh-adapter.test.mjs",
+        "scripts/tests/sync-to-dsh.test.mjs",
         "tests/project-architecture-graph.test.mjs"
       ],
       "dependencies": [
@@ -199,7 +203,9 @@
       "riskTier": "critical_load_bearing",
       "errorMutationCount": 0,
       "structuralGuards": [
-        "scripts/tests/gemini-adapter.test.mjs"
+        "scripts/tests/gemini-adapter.test.mjs",
+        "scripts/tests/dsh-adapter.test.mjs",
+        "scripts/tests/sync-to-dsh.test.mjs"
       ],
       "maintenanceItems": [
         {

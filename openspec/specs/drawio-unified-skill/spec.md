@@ -1,7 +1,7 @@
 # drawio-unified-skill Specification
 
 ## Purpose
-TBD - created by archiving change drawio-unified-skill-package. Update Purpose after archive.
+Define the self-contained Draw.io skill bundle contract, its root-authority guide, and deterministic geometry validation for cross-workspace use.
 
 ## Requirements
 

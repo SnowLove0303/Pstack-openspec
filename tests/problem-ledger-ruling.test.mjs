@@ -10,6 +10,7 @@ import {
   validatePostTaskLedgerProofread,
   validateProblemLedgerRuling,
 } from '../scripts/check-problem-ledger-ruling.mjs';
+import { readGovernanceCorpus } from '../scripts/governance-corpus.mjs';
 
 const REPO_ROOT = process.cwd();
 
@@ -126,7 +127,9 @@ test('validateProblemLedgerRuling passes when 100% of atomic source items have e
 
 test('Axiom 80 parity across GEMINI.md, pstack-openspec, ai-harness-openspec, and worker.md', () => {
   for (const relPath of ['GEMINI.md', 'skills/pstack-openspec/SKILL.md', 'skills/ai-harness-openspec/SKILL.md']) {
-    const content = readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
+    const content = relPath === 'GEMINI.md'
+      ? readGovernanceCorpus(REPO_ROOT)
+      : readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
     for (const token of AXIOM_80_REQUIRED_TOKENS) {
       assert.ok(content.includes(token), `${relPath} missing Axiom 80 token: ${token}`);
     }
@@ -180,7 +183,9 @@ test('validatePostTaskIssueDisclosure blocks silent suppression of resolved mid-
 
 test('Axiom 81 parity across GEMINI.md, pstack-openspec, and ai-harness-openspec', () => {
   for (const relPath of ['GEMINI.md', 'skills/pstack-openspec/SKILL.md', 'skills/ai-harness-openspec/SKILL.md']) {
-    const content = readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
+    const content = relPath === 'GEMINI.md'
+      ? readGovernanceCorpus(REPO_ROOT)
+      : readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
     for (const token of AXIOM_81_REQUIRED_TOKENS) {
       assert.ok(content.includes(token), `${relPath} missing Axiom 81 token: ${token}`);
     }
