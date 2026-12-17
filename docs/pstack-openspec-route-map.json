@@ -3,6 +3,8 @@
   "pstackVersion": "0.15.51",
   "registryVersion": 4,
   "durableTaskSource": "OpenSpec tasks.md",
+  "defaultSubagentModel": "@ember",
+  "defaultSwarmModel": "models/muse-ember-1.1",
   "supportingSkillPolicy": "resolve-from-pinned-playbook-and-poteto-mode-triggers",
   "authorityPolicy": "Direct user instructions, Ps-openspec dual-gate entry preconditions (Gate 1 & Gate 2), and safety boundaries are strictly authoritative; PStack inner-loop autonomy applies strictly within Step 3 single-focus execution",
   "fallbackSkills": [

@@ -35,8 +35,8 @@
 
 ## 3. Agent 职能划分与已有 Subagent / Swarm 复用 (Pstack 对齐)
 遵循 Pstack **`Guard the Context Window`** 与 **`Match the model to the job`**，仅保留职能边界与复用约束：
-- **职能划分**：主 Agent 统筹门禁、OpenSpec 立法与合流权，**常规/中小型任务由主 Agent 直接执行并验证**；仅在海量上下文隔离、并行扇出（Swarm）或高争议 `/interrogate` 时按需派生 Subagent 并按 `route-map.json` 动态选型。
-- **复用优先**：派发前先查 `manage_subagents(Action='list')` / `swarm(action='status')`；同一职责域、连续修复或持有未提交分支/服务状态时，优先通过 `send_message` 或 Swarm 公告板复用已有同职能 Agent，避免重复冷启动。
+- **职能划分**：主 Agent 统筹门禁、OpenSpec 立法与合流权，**常规/中小型任务由主 Agent 直接执行并验证**；仅在海量上下文隔离、并行扇出（Swarm）或高争议 `/interrogate` 时按需派生 Subagent，Subagent 默认 `Model: "@ember"`、Swarm 默认 `model: "models/muse-ember-1.1"`（按 `route-map.json` 兜底）。
+- **复用优先**：派发前先查 `manage_subagents(Action='list')` / `swarm(action='status')`；同职责域或持未提交状态时优先 `send_message` / Swarm 复用，禁重复冷启动。
 - **Subagent 规格前置锁**：Subagent 收到未附带 OpenSpec `change-id` 或明确授权的改码指令时，仅允许只读探查并回报缺失规格上下文，不得越权直改代码。
 
 ## 4. Work Efficiently（批处理与零冗余铁律，Axiom 96）

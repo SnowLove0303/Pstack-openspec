@@ -1003,6 +1003,8 @@
    - **禁顺手改旧逻辑与范围漂移锁**：严禁在多轮迭代中擅自改动未获 Gate 2 授权的既有正确逻辑（`CROSS_BATCH_SCOPE_DRIFT_BLOCKED`）；
    - **禁放宽/篡改测试断言**：严禁通过 `.skip`/`.only`、空 `catch {}` 或把严格断言降级为 `toBeTruthy`/`assert.ok` 来换取假绿灯（`TEST_TAMPERING_SKIP_OR_ONLY_BLOCKED`、`TEST_ASSERTION_WEAKENING_BLOCKED`、`TEST_SILENT_SWALLOW_BLOCKED`），由 `scripts/check-diff-regression-and-tampering.mjs` 及 `check-anti-hardcoding.mjs --git-diff` 机械拦截；
    - **所有代码改动强制 `Why` 对抗性审计**：每轮交付与 `/ortho-audit` / `/ps-verify` 必须对全部代码改动（含业务源码与测试文件）逐项执行 **`Why` 对抗性审计**（关联 `REQ/ISSUE` + 为何非改不可 + 为何不造成跨批次静默回归的反证 + 测试完整性裁决），缺失即阻断（`WHY_ADVERSARIAL_AUDIT_MISSING_BLOCKED`）。
+101. **Subagent 与 Swarm 默认模型策略 (`DEFAULT_SUBAGENT_&_SWARM_MODEL_POLICY`)**：
+   - **默认模型锁定**：除非用户明确指定其他模型，否则派生 Subagent（`invoke_subagent`）默认使用 `Model: "@ember"`，派生 Swarm Worker（`swarm`）默认使用 `model: "models/muse-ember-1.1"`（别名 `@ember`）；`route-map.json` 中的 `geminiModelTier` 仅作历史分级兜底参照。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

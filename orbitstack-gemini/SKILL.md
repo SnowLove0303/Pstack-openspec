@@ -457,7 +457,11 @@ Ps-openspec (OrbitStack) is the supreme governance framework. Spec-Kit operates 
 
 ## Dynamic reasoning budget (pstack-models -> Gemini model tiers)
 
-Map PStack reasoning budgets dynamically to Gemini model tiers when invoking subagents or running tasks:
+Default model policy for delegation:
+- **Subagent (`invoke_subagent`)**: Default `Model: "@ember"` (resolved to `models/muse-ember-1.1`), unless the user explicitly specifies another model.
+- **Swarm (`swarm`)**: Default `model: "models/muse-ember-1.1"` (alias `@ember`), unless the user explicitly specifies another model.
+
+Legacy / tier fallback mapping (`pstack-openspec-route-map.json` `geminiModelTier`):
 - `flash_lite` (Fast / Low-overhead): Route classification, syntax checking, fast search, linting, and git status parsing.
 - `flash` or `inherit` (Balanced / Daily coding): Feature construction, bug fixing, refactoring, prototyping, and test-driven development (TDD) loops.
 - `pro` (High-reasoning / Critical analysis): Architecture review (`/architect`), red-team interrogation (`/interrogate`), Arena blind evaluation judging (`/arena`), and deep metric hillclimbing (`/hillclimb`).
@@ -466,7 +470,7 @@ Map PStack reasoning budgets dynamically to Gemini model tiers when invoking sub
 
 Use PStack's Fresh Subagents and Consolidated Scope methods backed by Gemini's native agent capabilities:
 1. Generate a dispatch capsule from OpenSpec and Git state using `node <helper-path>/pstack-handoff.mjs generate --change <change-id> --task <task-id>`. (In the source repo, `<helper-path>` is `scripts`; in installed projects, it is `.orbitstack/scripts`).
-2. Dispatch the subagent via native `invoke_subagent` with `Workspace='branch'` (or `'share'`) and the appropriate `Model` tier. Inject the capsule into the dispatch prompt under the mandatory execution header:
+2. Dispatch the subagent via native `invoke_subagent` with `Workspace='branch'` (or `'share'`) and default `Model="@ember"` (or `models/muse-ember-1.1` for Swarm). Inject the capsule into the dispatch prompt under the mandatory execution header:
    `🚨 [MANDATORY EXECUTION STANDARD: ps-openspec (OrbitStack)]`
 3. Reactive Wakeup: Do not poll or query in a loop. The system automatically resumes the parent agent when the background subagent completes or delivers a message.
 4. Verify returned work before updating OpenSpec: pipe the returned capsule into `node <helper-path>/pstack-handoff.mjs verify-return --ack-task <task-id> --ack-digest <capsule-digest> --changed-path <path> --root <project-root>`. Check every changed path.
