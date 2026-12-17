@@ -41,8 +41,15 @@ jobs:
           npm run guard:pstack-sync
           npm run guard:portability
           npm run guard:maintenance
+          npm run guard:agent-lifecycle
+          npm run guard:problem-brainstorm
+          npm run guard:problem-ruling
           node scripts/check-anti-hardcoding.mjs --check-project-agents .
           node scripts/check-anti-hardcoding.mjs --check-cohesion-coupling scripts
+
+      - name: Validate OpenSpec contracts
+        shell: bash
+        run: openspec validate --all --strict
 
       - name: Run core adapter & hub test suites
         shell: bash
@@ -50,6 +57,9 @@ jobs:
           node --test \
             scripts/tests/gemini-adapter.test.mjs \
             scripts/tests/sync-to-global.test.mjs \
+            scripts/tests/sync-to-dsh.test.mjs \
+            scripts/tests/dsh-adapter.test.mjs \
+            scripts/tests/governance-corpus.test.mjs \
             scripts/tests/pstack-handoff.test.mjs \
             scripts/tests/protected-invariants.test.mjs \
             tests/single-entry-hub.test.mjs \

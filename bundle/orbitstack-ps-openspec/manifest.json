@@ -4,7 +4,7 @@
   "version": "3.0.0",
   "releaseVersion": "V3.00",
   "displayName": "Ps-openspec",
-  "description": "Ps-openspec V3.00。单入口极简 Hub 架构（4KB GEMINI.md + 按需工具箱索引）+ 固定版本 PStack + OpenSpec 唯一持久账本 + L2 守卫集群，支持 Antigravity、Codex、Claude Code 与 Cursor 开箱即用。",
+  "description": "Ps-openspec V3.00。单入口极简 Hub 架构（≤8KB 全局总开关 + 按需工具箱索引）+ 固定版本 PStack + OpenSpec 唯一持久账本 + L2 守卫集群，支持 Antigravity、Codex、Claude Code、Cursor 与 DeepSeek Harness 开箱即用。",
   "author": "SnowLove0303",
   "license": "MIT",
   "homepage": "https://github.com/SnowLove0303/AI-Harness-Code",
@@ -17,10 +17,14 @@
       "Codex",
       "Gemini CLI",
       "Claude Code",
-      "Cursor"
+      "Cursor",
+      "DeepSeek Harness"
     ]
   },
   "codexEntry": "orbitstack-codex/SKILL.md",
+  "dshEntry": "orbitstack-dsh/SKILL.md",
+  "dshOpenSpecSetup": "openspec init --tools agents",
+  "dshGlobalSync": "node scripts/sync-to-dsh.mjs",
   "openSpecSetup": "openspec init --tools codex",
   "constitution": {
     "primary": "Agent.md",

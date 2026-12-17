@@ -2,7 +2,7 @@
 
 > **OrbitStack 轨道工程体系 · Agent 执行策略层 (Agent Execution Strategy Layer)**  
 > **Throughput Comes From Trust（吞吐量源于信任体系）**  
-> 本仓库将 Lauren Tan (`@poteto`) 的 `PStack` 工程准则、`OpenSpec` 增量生命周期与 `AI-Harness` 工程承重墙深度咬合，构建了一套以 **Single-Entry Hub（8 KB 单入口总开关）**、**L0–L4 分层与 Class A–D 防硬编码红线**、**双阶段双门禁闭环**、**12 大按需斜杠指令**、**两阶双轨与 `Why` 对抗性审计** 以及 **20 项 L2 自动化静态守卫** 为核心的工业级多智能体执行策略体系。
+> 本仓库将 Lauren Tan (`@poteto`) 的 `PStack` 工程准则、`OpenSpec` 增量生命周期与 `AI-Harness` 工程承重墙深度咬合，构建了一套以 **Single-Entry Hub（8 KB 单入口总开关）**、**L0–L4 分层与 Class A–D 防硬编码红线**、**双阶段双门禁闭环**、**12 大按需斜杠指令**、**两阶双轨与 `Why` 对抗性审计** 以及 **20 项 L2 自动化静态守卫** 为核心的工业级多智能体执行策略体系，原生支持 Antigravity、Codex、Claude Code、Cursor 与 DeepSeek Harness。
 
 ---
 
@@ -248,6 +248,7 @@ Pstack-openspec/
 ├── worker.md                     # 子智能体隔离执行契约
 ├── AGENTS.md / Agent.md          # 项目级仓库宪法 (含 L0-L4 与维护者角色强制记忆)
 ├── AGENT_ONBOARDING.md           # V3.00 Antigravity 与多 Harness 开箱即用配置指南
+├── orbitstack-dsh/               # DeepSeek Harness 原生适配器
 ├── .harness/project-graph.json   # 模块架构拓扑与守卫登记图
 ├── bundle/pstack-upstream/       # Lauren Tan 官方 PStack 只读上游镜像 (v0.15.51)
 ├── workflows/                    # 12 个斜杠指令源文档 (同步至 ps-openspec 插件)
@@ -278,7 +279,7 @@ V3.00 对 Antigravity 五大入口的治理（详见 [`AGENT_ONBOARDING.md`](AGE
 - **`plugin`**：`workflows/*.md` 自动同步至 `~/.gemini/config/plugins/ps-openspec/`，按需唤起 12 大 `/` 指令；
 - **`skill`**：全局 `config/skills/` 仅保留 1 个入口 Skill（`orbitstack-pstack-openspec`），其余 12 大受管技能与 L2 脚本统一收纳于 `~/.gemini/ps-hub/`，经 `~/.gemini/ps-toolbox-index.json` 按需读取。
 
-### 12.2 注入其他 Harness 工具（Codex / Claude Code / Cursor / Gemini）
+### 12.2 注入其他 Harness 工具（Codex / Claude Code / Cursor / Gemini / DeepSeek Harness）
 Windows PowerShell：
 ```powershell
 .\scripts\install-to-harness.ps1 -TargetDir "D:\MyOtherProject" -SkillLocation all
@@ -288,7 +289,22 @@ Linux / macOS：
 ./scripts/install-to-harness.sh /path/to/my-other-project all
 ```
 
-### 12.3 全量回归校验与打包归档
+### 12.3 DeepSeek Harness (DSH) 原生全局适配
+DSH 使用独立的 `~/.dsh` 配置根与原生 user-global skill 发现机制，无需把 Antigravity 的 `~/.gemini` 配置作为依赖：
+
+```powershell
+node scripts/sync-to-dsh.mjs      # 或 npm run sync:dsh
+```
+
+同步会幂等写入 `~/.dsh/AGENTS.md`（由 `GEMINI.md` 适配的全局总开关）、唯一模型可见入口 `~/.dsh/skills/orbitstack-pstack-openspec/SKILL.md`、12 个模型不可见的用户斜杠工作流、`~/.dsh/ps-hub/` 技能与守卫库及索引/路由表；只写目标 DSH 根，不写 `.gemini` 或 `.codex`。项目级安装使用：
+
+```powershell
+.\scripts\install-to-harness.ps1 -TargetDir "D:\MyProject" -SkillLocation dsh
+```
+
+DSH 适配器安装在项目的 `.dsh/skills/`；OpenSpec 使用 `--tools agents` 并把 `openspec-*` 技能写入 DSH 同样会扫描的 `.agents/skills/`。`all` 同时包含 `dsh`。路径、工具（`read`/`grep`/`glob`/`pwsh`/`skill` 等）与 OpenSpec 初始化的完整映射见 [`orbitstack-dsh/SKILL.md`](orbitstack-dsh/SKILL.md) 与 [`AGENT_ONBOARDING.md`](AGENT_ONBOARDING.md)。
+
+### 12.4 全量回归校验与打包归档
 ```powershell
 npm run guard:single-entry-hub
 npm run guard:anti-hardcoding -- --git-diff
