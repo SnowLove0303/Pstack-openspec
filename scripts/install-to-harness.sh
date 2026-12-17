@@ -43,7 +43,8 @@ case "$SKILL_LOCATION" in
   gemini) SKILL_DIRS=("$TARGET_DIR/.gemini/skills") ;;
   claude) SKILL_DIRS=("$TARGET_DIR/.claude/skills") ;;
   cursor) SKILL_DIRS=("$TARGET_DIR/.cursor/skills") ;;
-  all) SKILL_DIRS=("$TARGET_DIR/.agents/skills" "$TARGET_DIR/.gemini/skills" "$TARGET_DIR/.claude/skills" "$TARGET_DIR/.cursor/skills") ;;
+  dsh) SKILL_DIRS=("$TARGET_DIR/.dsh/skills") ;;
+  all) SKILL_DIRS=("$TARGET_DIR/.agents/skills" "$TARGET_DIR/.gemini/skills" "$TARGET_DIR/.claude/skills" "$TARGET_DIR/.cursor/skills" "$TARGET_DIR/.dsh/skills") ;;
   *)
     echo "Unknown skill location: $SKILL_LOCATION" >&2
     exit 1
@@ -56,8 +57,18 @@ case "$SKILL_LOCATION" in
   gemini) OPENSPEC_TOOLS="gemini" ;;
   claude) OPENSPEC_TOOLS="claude" ;;
   cursor) OPENSPEC_TOOLS="cursor" ;;
+  dsh) OPENSPEC_TOOLS="agents" ;;
   all) OPENSPEC_TOOLS="codex,gemini,claude,cursor" ;;
 esac
+
+OPEN_SPEC_SKILL_DIRS=()
+for SKILL_DIR in "${SKILL_DIRS[@]}"; do
+  if [[ "$SKILL_DIR" == *"/.dsh/skills" ]]; then
+    OPEN_SPEC_SKILL_DIRS+=("$TARGET_DIR/.agents/skills")
+  else
+    OPEN_SPEC_SKILL_DIRS+=("$SKILL_DIR")
+  fi
+done
 
 command -v openspec >/dev/null 2>&1 || { echo "OpenSpec CLI is required." >&2; exit 1; }
 command -v node >/dev/null 2>&1 || { echo "Node.js 20.19 or newer is required." >&2; exit 1; }
@@ -86,7 +97,7 @@ else
   fi
 fi
 
-for SKILL_DIR in "${SKILL_DIRS[@]}"; do
+for SKILL_DIR in "${OPEN_SPEC_SKILL_DIRS[@]}"; do
   if ! find "$SKILL_DIR" -maxdepth 1 -type d -name 'openspec-*' -print -quit 2>/dev/null | grep -q .; then
     NEEDS_SETUP=1
   fi
@@ -107,7 +118,7 @@ if ! printf '%s' "$OPEN_SPEC_CONTEXT" | node -e 'const fs=require("fs");const pa
   echo "OpenSpec root verification failed for: $TARGET_DIR" >&2
   exit 1
 fi
-for SKILL_DIR in "${SKILL_DIRS[@]}"; do
+for SKILL_DIR in "${OPEN_SPEC_SKILL_DIRS[@]}"; do
   if ! find "$SKILL_DIR" -maxdepth 1 -type d -name 'openspec-*' -print -quit 2>/dev/null | grep -q .; then
     echo "OpenSpec skills were not installed under $SKILL_DIR." >&2
     exit 1
@@ -156,6 +167,8 @@ MARKER="<!-- OrbitStack PStack + OpenSpec adapter -->"
 for SKILL_DIR in "${SKILL_DIRS[@]}"; do
   if [[ "$SKILL_DIR" == *".gemini/skills"* ]]; then
     CURRENT_ADAPTER_SOURCE="$REPO_ROOT/orbitstack-gemini"
+  elif [[ "$SKILL_DIR" == *".dsh/skills"* ]]; then
+    CURRENT_ADAPTER_SOURCE="$REPO_ROOT/orbitstack-dsh"
   else
     CURRENT_ADAPTER_SOURCE="$REPO_ROOT/orbitstack-codex"
   fi
@@ -178,7 +191,9 @@ done
 
 RULES_FILE="$TARGET_DIR/AGENTS.md"
 TARGET_SKILL_REL=".agents/skills/orbitstack-pstack-openspec/SKILL.md"
-if [[ -f "$TARGET_DIR/GEMINI.md" ]]; then
+if [[ "$SKILL_LOCATION" == "dsh" ]]; then
+  RULES_FILE="$TARGET_DIR/AGENTS.md"
+elif [[ -f "$TARGET_DIR/GEMINI.md" ]]; then
   RULES_FILE="$TARGET_DIR/GEMINI.md"
 elif [[ -f "$TARGET_DIR/AGENTS.md" ]]; then
   RULES_FILE="$TARGET_DIR/AGENTS.md"
@@ -188,6 +203,8 @@ fi
 
 if [[ "$SKILL_LOCATION" == "gemini" ]]; then
   TARGET_SKILL_REL=".gemini/skills/orbitstack-pstack-openspec/SKILL.md"
+elif [[ "$SKILL_LOCATION" == "dsh" ]]; then
+  TARGET_SKILL_REL=".dsh/skills/orbitstack-pstack-openspec/SKILL.md"
 fi
 
 POINTER="
