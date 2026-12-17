@@ -78,6 +78,19 @@
     "drawioModel": "~/.gemini/ps-hub/scripts/check-drawio-model.mjs",
     "blindAudit": "~/.gemini/ps-hub/scripts/check-blind-audit.mjs",
     "pstackHandoff": "~/.gemini/ps-hub/scripts/pstack-handoff.mjs",
-    "protectedInvariants": "~/.gemini/ps-hub/scripts/audit-protected-invariants.mjs"
+    "protectedInvariants": "~/.gemini/ps-hub/scripts/audit-protected-invariants.mjs",
+    "neutrality": "~/.gemini/ps-hub/scripts/check-packaged-docs-neutrality.mjs",
+    "unslop": "~/.gemini/ps-hub/scripts/check-unslop-purity.mjs",
+    "portability": "~/.gemini/ps-hub/scripts/check-universal-portability.mjs",
+    "graph": "~/.gemini/ps-hub/scripts/check-project-graph.mjs",
+    "ledgerContinuity": "~/.gemini/ps-hub/scripts/check-ledger-continuity.mjs",
+    "pstackSync": "~/.gemini/ps-hub/scripts/check-pstack-sync.mjs",
+    "issueClearance": "~/.gemini/ps-hub/scripts/check-issue-clearance.mjs",
+    "workflowSpec": "~/.gemini/ps-hub/scripts/check-workflow-spec-compliance.mjs",
+    "invocationPurity": "~/.gemini/ps-hub/scripts/check-invocation-purity.mjs",
+    "agentLifecycle": "~/.gemini/ps-hub/scripts/check-agent-lifecycle.mjs",
+    "problemBrainstorm": "~/.gemini/ps-hub/scripts/check-problem-brainstorm.mjs",
+    "problemRuling": "~/.gemini/ps-hub/scripts/check-problem-ledger-ruling.mjs",
+    "maintenance": "~/.gemini/ps-hub/scripts/check-maintenance-enforcement.mjs"
   }
 }
