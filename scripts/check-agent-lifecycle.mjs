@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGovernanceCorpus } from './governance-corpus.mjs';
 
 export const AXIOM_82_REQUIRED_TOKENS = [
   'STRICT_HUMAN_SPAWN_APPROVAL_PRIORITY_REUSE_&_ROLE_DISPATCH_AXIOM',
@@ -151,9 +152,11 @@ function runCli() {
       violations.push(`MISSING_FILE: ${m.name}`);
       continue;
     }
-    const content = readFileSync(m.file, 'utf8');
+    const content = m.name === 'GEMINI.md'
+      ? readGovernanceCorpus(repoRoot)
+      : readFileSync(m.file, 'utf8');
     if (m.name === 'GEMINI.md' && !content.includes('ANTI_SPRAWL_ROLE_PINNED_REUSE_&_LIFECYCLE_LOCK_AXIOM')) {
-      violations.push('AXIOM_77_MISSING_FROM_GEMINI');
+      violations.push('AXIOM_77_MISSING_FROM_GOVERNANCE_CORPUS');
     }
     if (m.name !== 'worker.md') {
       for (const token of AXIOM_82_REQUIRED_TOKENS) {

@@ -1,7 +1,7 @@
 # ps-openspec-v300 Specification
 
 ## Purpose
-TBD - created by archiving change release-ps-openspec-v300. Update Purpose after archive.
+Define the Ps-openspec v3.00 Single-Entry Hub release contract: bounded entry rules, resolvable toolbox indexing, cross-harness onboarding, and release packaging.
 
 ## Requirements
 

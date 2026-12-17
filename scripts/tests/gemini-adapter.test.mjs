@@ -7,6 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { createHandoffCapsule } from '../pstack-handoff.mjs';
+import { readGovernanceCorpus } from '../governance-corpus.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -89,11 +90,11 @@ test('gemini adapter enforces verifier isolation, env-witness, and ground-truth 
   // Verify that GEMINI.md also reflects Axioms 17-20
   const globalRulesPath = path.join(repoRoot, 'GEMINI.md');
   assert.ok(existsSync(globalRulesPath), 'GEMINI.md must exist');
-  const globalRules = readFileSync(globalRulesPath, 'utf8');
-  assert.match(globalRules, /Verifier Isolation & Anti-Patching Axiom/, 'GEMINI.md must contain Axiom 17');
-  assert.match(globalRules, /Explicit Missing States & Anti-Fabrication Axiom/, 'GEMINI.md must contain Axiom 18');
-  assert.match(globalRules, /Env-Authored Witness & Auto-Rollback Axiom/, 'GEMINI.md must contain Axiom 19');
-  assert.match(globalRules, /Ground-Truth Anchoring & 100% Fact Provenance Axiom/, 'GEMINI.md must contain Axiom 20');
+  const globalRules = readGovernanceCorpus(repoRoot);
+  assert.match(globalRules, /Verifier Isolation & Anti-Patching Axiom/, 'governance corpus must contain Axiom 17');
+  assert.match(globalRules, /Explicit Missing States & Anti-Fabrication Axiom/, 'governance corpus must contain Axiom 18');
+  assert.match(globalRules, /Env-Authored Witness & Auto-Rollback Axiom/, 'governance corpus must contain Axiom 19');
+  assert.match(globalRules, /Ground-Truth Anchoring & 100% Fact Provenance Axiom/, 'governance corpus must contain Axiom 20');
 });
 
 test('gemini adapter enforces ps-openspec supreme priority and graph methodology governance', () => {
@@ -105,12 +106,11 @@ test('gemini adapter enforces ps-openspec supreme priority and graph methodology
   assert.match(content, /Graph-Driven Association & Rapid Discovery/, 'must specify graph-driven association');
 
   // Verify GEMINI.md global rules
-  const globalRulesPath = path.join(repoRoot, 'GEMINI.md');
-  const globalRules = readFileSync(globalRulesPath, 'utf8');
+  const globalRules = readGovernanceCorpus(repoRoot);
   assert.match(globalRules, /最高法定总纲/, 'GEMINI.md must declare ps-openspec as highest master governance');
   assert.match(globalRules, /(?:附属思路与子模块|为其 Step 0 子模块)/, 'GEMINI.md must declare spec-kit as subordinate');
   assert.match(globalRules, /(?:基于 Graph 的方法论技能关联拓扑与布控治理网|Methodology Skills & Graph Governance Axiom)/, 'GEMINI.md must define Graph methodology governance');
-  assert.match(globalRules, /Methodology Skills & Graph Governance Axiom/, 'GEMINI.md must contain Axiom 21');
+  assert.match(globalRules, /Methodology Skills & Graph Governance Axiom/, 'governance corpus must contain Axiom 21');
 });
 
 test('gemini adapter enforces deep audit high-enforceability verification matrix', () => {
@@ -125,12 +125,11 @@ test('gemini adapter enforces deep audit high-enforceability verification matrix
   assert.match(content, /Human Tactile Gate via VS Code/, 'must enforce human tactile gate via VS Code');
 
   // Verify GEMINI.md global rules
-  const globalRulesPath = path.join(repoRoot, 'GEMINI.md');
-  const globalRules = readFileSync(globalRulesPath, 'utf8');
-  assert.match(globalRules, /通用深度审计体系与六大高强制性防线/, 'GEMINI.md must contain Deep Audit section');
-  assert.match(globalRules, /Universal Deep Audit & Anti-Fraud Axiom/, 'GEMINI.md must contain Axiom 22');
-  assert.match(globalRules, /VERIFIER_TAMPERING_DETECTED/, 'GEMINI.md must declare tamper detection');
-  assert.match(globalRules, /TRIVIAL_ASSERTION_FRAUD/, 'GEMINI.md must declare trivial assertion fraud blocker');
+  const globalRules = readGovernanceCorpus(repoRoot);
+  assert.match(globalRules, /通用深度审计六阶高强制性防御公理/, 'governance corpus must contain Deep Audit Axiom');
+  assert.match(globalRules, /Universal Deep Audit & Anti-Fraud Axiom/, 'governance corpus must contain Axiom 22');
+  assert.match(globalRules, /VERIFIER_TAMPERING_DETECTED/, 'governance corpus must declare tamper detection');
+  assert.match(globalRules, /TRIVIAL_ASSERTION_FRAUD/, 'governance corpus must declare trivial assertion fraud blocker');
 
   // Verify skills/pstack-openspec/SKILL.md
   const pstackSkillPath = path.join(repoRoot, 'skills/pstack-openspec/SKILL.md');
@@ -183,14 +182,13 @@ test('gemini adapter enforces two-step dual-scope deep audit architecture', () =
   assert.match(content, /SPEC_OMISSION_DETECTED/, 'must enforce zero-omission circuit breaker');
 
   // Verify GEMINI.md global rules
-  const globalRulesPath = path.join(repoRoot, 'GEMINI.md');
-  const globalRules = readFileSync(globalRulesPath, 'utf8') + '\n' + readFileSync(path.join(repoRoot, 'skills/pstack-openspec/references/operating-invariants-full.md'), 'utf8');
-  assert.match(globalRules, /两阶双轨通用深度审计体系/, 'GEMINI.md must contain Two-Step Dual-Scope section');
-  assert.match(globalRules, /Two-Step Dual-Scope Deep Audit Axiom/, 'GEMINI.md must contain Axiom 24');
-  assert.match(globalRules, /Step 1 优先运行/, 'GEMINI.md must declare Step 1 mechanical audit');
-  assert.match(globalRules, /Step 2 对照 Specs 核销/, 'GEMINI.md must declare Step 2 cognitive audit');
-  assert.match(globalRules, /Step 2 对照 Specs 核销/, 'GEMINI.md must declare dual-scope specification governance');
-  assert.doesNotMatch(globalRules, /单个产品型号|特定文本排版/, 'GEMINI.md must be domain-neutral');
+  const globalRules = readGovernanceCorpus(repoRoot);
+  assert.match(globalRules, /两阶双轨深度审计公理/, 'governance corpus must contain Two-Step Dual-Scope Axiom');
+  assert.match(globalRules, /Two-Step Dual-Scope Deep Audit Axiom/, 'governance corpus must contain Axiom 24');
+  assert.match(globalRules, /第一步机械审计/, 'governance corpus must declare Step 1 mechanical audit');
+  assert.match(globalRules, /第二步认知审计/, 'governance corpus must declare Step 2 cognitive audit');
+  assert.match(globalRules, /全局规范与局部规范双轨核销/, 'governance corpus must declare dual-scope specification governance');
+  assert.doesNotMatch(globalRules, /单个产品型号|特定文本排版/, 'governance corpus must be domain-neutral');
 
   // Verify skills/pstack-openspec/SKILL.md
   const pstackSkillPath = path.join(repoRoot, 'skills/pstack-openspec/SKILL.md');
@@ -331,13 +329,12 @@ test('gemini adapter enforces mandatory user-specification ingestion and active 
   assert.match(content, /Universal Cross-Agent Propagation/, 'must specify universal cross-agent propagation');
 
   // Verify GEMINI.md global rules
-  const globalRulesPath = path.join(repoRoot, 'GEMINI.md');
-  const globalRules = readFileSync(globalRulesPath, 'utf8') + '\n' + readFileSync(path.join(repoRoot, 'skills/pstack-openspec/references/operating-invariants-full.md'), 'utf8');
+  const globalRules = readGovernanceCorpus(repoRoot);
   assert.match(globalRules, /用户规范全量通读与任务后主动认知审计公理/, 'GEMINI.md must contain Axiom 28');
   assert.match(globalRules, /Mandatory User-Specification Ingestion & Active Post-Task Agent Audit Axiom/, 'GEMINI.md must contain English title');
   assert.match(globalRules, /用户规范与方案全量通读公理/, 'GEMINI.md must declare full ingestion axiom');
   assert.match(globalRules, /双阶结合与主动找茬公理/, 'GEMINI.md must declare active bug hunting axiom');
-  assert.match(globalRules, /1:1 双向核销清算表/, 'GEMINI.md Step 5 must mandate bidirectional checkoff');
+  assert.match(globalRules, /1:1 逐条双向物理核销清算表/, 'governance corpus must mandate bidirectional physical checkoff');
   assert.doesNotMatch(globalRules, /单个产品型号|特定文本排版/, 'GEMINI.md must be domain-neutral');
 
   // Verify skills/pstack-openspec/SKILL.md

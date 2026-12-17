@@ -6,6 +6,7 @@ import {
   AXIOM_82_REQUIRED_TOKENS,
   evaluateAgentLifecycleAction,
 } from '../scripts/check-agent-lifecycle.mjs';
+import { readGovernanceCorpus } from '../scripts/governance-corpus.mjs';
 
 test('evaluateAgentLifecycleAction blocks single or multi spawn without explicit user approval', () => {
   const singleRes = evaluateAgentLifecycleAction({
@@ -79,7 +80,9 @@ test('evaluateAgentLifecycleAction requires roleTag and roleDetail and blocks ro
 
 test('Axiom 82 parity across GEMINI.md, pstack-openspec, ai-harness-openspec, and worker.md', () => {
   for (const rel of ['GEMINI.md', 'skills/pstack-openspec/SKILL.md', 'skills/ai-harness-openspec/SKILL.md']) {
-    const text = readFileSync(path.resolve(rel), 'utf8');
+    const text = rel === 'GEMINI.md'
+      ? readGovernanceCorpus(process.cwd())
+      : readFileSync(path.resolve(rel), 'utf8');
     for (const token of AXIOM_82_REQUIRED_TOKENS) {
       assert.ok(text.includes(token), `${rel} must include ${token}`);
     }
