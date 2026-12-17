@@ -466,6 +466,10 @@ Legacy / tier fallback mapping (`pstack-openspec-route-map.json` `geminiModelTie
 - `flash` or `inherit` (Balanced / Daily coding): Feature construction, bug fixing, refactoring, prototyping, and test-driven development (TDD) loops.
 - `pro` (High-reasoning / Critical analysis): Architecture review (`/architect`), red-team interrogation (`/interrogate`), Arena blind evaluation judging (`/arena`), and deep metric hillclimbing (`/hillclimb`).
 
+## External & Custom Model Parity (Zero-Downgrade Lock)
+- **All-Model Binding**: These Ps-openspec dual-gate, L0–L4, and `Why` adversarial audit invariants apply equally to **all external/custom models** (e.g. DeepSeek, Claude, GPT, Kimi, or custom `@alias` providers) running in Antigravity—never treat them as Gemini-only suggestions.
+- **Fallback Without Workflow Downgrade**: If `@ember` or `models/muse-ember-1.1` is unavailable in the active external-model configuration, fall back to `inherit` (or execute directly in the main Agent after Gate 1 & Gate 2). Never silently downgrade or bypass Gate 1, Gate 2, `guard:*` checks, or `Why` adversarial audit (`EXTERNAL_MODEL_SILENT_DOWNGRADE_BLOCKED`).
+
 ## Lossless PStack handoff via native subagents
 
 Use PStack's Fresh Subagents and Consolidated Scope methods backed by Gemini's native agent capabilities:

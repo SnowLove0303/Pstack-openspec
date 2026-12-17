@@ -4,6 +4,7 @@ set -euo pipefail
 TARGET_DIR="${1:-$(pwd)}"
 SKILL_LOCATION="agents"
 FORCE=""
+INSTALL_GIT_HOOK=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skills)
@@ -12,6 +13,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --force)
       FORCE="--force"
+      shift
+      ;;
+    --install-hook)
+      INSTALL_GIT_HOOK=1
       shift
       ;;
     *)
@@ -220,6 +225,10 @@ if [[ -f "$RULES_FILE" ]]; then
 else
   cp "$REPO_ROOT/bundle/orbitstack-ps-openspec/Agent.md" "$RULES_FILE"
   printf '%s\n' "$POINTER" >> "$RULES_FILE"
+fi
+
+if [[ "$INSTALL_GIT_HOOK" -eq 1 ]] && [[ -d "$TARGET_DIR/.git" ]]; then
+  node "$SCRIPT_DIR/check-cross-model-enforcement.mjs" --install-hook "$TARGET_DIR"
 fi
 
 echo "Ps-openspec $RELEASE_VERSION installed. Existing project instructions were preserved."

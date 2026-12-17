@@ -64,7 +64,8 @@ test('sync-to-dsh installs a complete idempotent Single-Entry Hub', () => {
     assert.equal(index.host, 'DeepSeek Harness');
     assert.equal(index.hubRoot, '~/.dsh/ps-hub');
     assert.equal(index.skills.length, 12);
-    assert.equal(Object.keys(index.l2Guards).length, 22, 'must index 20 guards and 2 helpers');
+    const sourceIndex = JSON.parse(readFileSync(path.join(repoRoot, 'docs', 'toolbox-index.json'), 'utf8'));
+    assert.equal(Object.keys(index.l2Guards).length, Object.keys(sourceIndex.l2Guards).length, 'must index all l2Guards from source');
     for (const skill of index.skills) {
       for (const field of ['path', 'references', 'hardRules', 'script']) {
         if (!skill[field]) continue;

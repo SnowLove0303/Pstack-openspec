@@ -1005,6 +1005,10 @@
    - **所有代码改动强制 `Why` 对抗性审计**：每轮交付与 `/ortho-audit` / `/ps-verify` 必须对全部代码改动（含业务源码与测试文件）逐项执行 **`Why` 对抗性审计**（关联 `REQ/ISSUE` + 为何非改不可 + 为何不造成跨批次静默回归的反证 + 测试完整性裁决），缺失即阻断（`WHY_ADVERSARIAL_AUDIT_MISSING_BLOCKED`）。
 101. **Subagent 与 Swarm 默认模型策略 (`DEFAULT_SUBAGENT_&_SWARM_MODEL_POLICY`)**：
    - **默认模型锁定**：除非用户明确指定其他模型，否则派生 Subagent（`invoke_subagent`）默认使用 `Model: "@ember"`，派生 Swarm Worker（`swarm`）默认使用 `model: "models/muse-ember-1.1"`（别名 `@ember`）；`route-map.json` 中的 `geminiModelTier` 仅作历史分级兜底参照。
+102. **跨模型零降级与物理 Git Hook 强制约束公理 (`CROSS_MODEL_ZERO_DOWNGRADE_&_PHYSICAL_HOOK_ENFORCEMENT_AXIOM`)**：
+   - **跨模型冷启动硬锁 (`CROSS_MODEL_COLD_BOOT_BYPASS_BLOCKED`)**：无论当前运行的是原生 Gemini 还是任意外部/自定义模型，首轮收到非纯只读任务时严禁直接调用 `edit_file`/`write_file`，必须先查项目 `AGENTS.md` 并输出 Gate 1 RTM 停等确认；
+   - **外部模型零降级兜底 (`EXTERNAL_MODEL_SILENT_DOWNGRADE_BLOCKED`)**：当外部模型环境不支持 `@ember` 等特定模型别名或专属工具时，须明确回退为 `inherit` 或停等回报，严禁静默降级或绕过 Ps-openspec 流程；
+   - **物理 Git Hook 不依赖模型自觉**：通过 `scripts/check-cross-model-enforcement.mjs --install-hook`（及 `install-to-harness` `-InstallGitHook`/`--install-hook`）为目标 Git 仓库植入 `.git/hooks/pre-commit`，在提交层强制执行 `check-anti-hardcoding.mjs --git-diff` 与 `check-diff-regression-and-tampering.mjs`，即使外部模型跳过自检也无法绕过合流阻断。
 
 ### 3.1 核心方法论原子技能库索引 (Action Skill Layer Index)
 系统已在 Ps-openspec 法定位置部署标准化前沿原子技能，供 Agent 在规划与施工阶段快速索引与调用：

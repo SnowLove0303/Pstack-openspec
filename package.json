@@ -32,6 +32,7 @@
     "guard:privacy": "node scripts/check-secret-privacy.mjs",
     "guard:problem-ruling": "node scripts/check-problem-ledger-ruling.mjs",
     "guard:single-entry-hub": "node scripts/check-single-entry-hub.mjs",
+    "guard:cross-model": "node scripts/check-cross-model-enforcement.mjs",
     "guard:diff-regression": "node scripts/check-diff-regression-and-tampering.mjs",
     "guard:maintenance": "node scripts/check-maintenance-enforcement.mjs"
   },

@@ -9,7 +9,10 @@ param (
     [string]$SkillLocation = "agents",
 
     [Parameter(Mandatory = $false)]
-    [switch]$Force
+    [switch]$Force,
+
+    [Parameter(Mandatory = $false)]
+    [switch]$InstallGitHook
 )
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -245,6 +248,11 @@ For all tasks in this project, use the OrbitStack adapter at $targetSkillRel (or
         $sourceAgent = Join-Path $repoRoot "bundle\orbitstack-ps-openspec\Agent.md"
         Copy-Item -LiteralPath $sourceAgent -Destination $rulesFile
         Add-Content -LiteralPath $rulesFile -Value $pointer -Encoding utf8
+    }
+
+    if ($InstallGitHook -and (Test-Path -LiteralPath (Join-Path $TargetDir '.git'))) {
+        & node (Join-Path $scriptDir 'check-cross-model-enforcement.mjs') --install-hook $TargetDir
+        if ($LASTEXITCODE -ne 0) { throw "Failed to install git pre-commit hook in $TargetDir" }
     }
 
     Write-Host "Ps-openspec $releaseVersion installed. Existing project instructions were preserved." -ForegroundColor Green

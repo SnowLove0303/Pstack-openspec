@@ -151,6 +151,7 @@ export function syncAllToGlobal(targetRoot = globalGeminiRoot) {
     'check-ledger-continuity.mjs',
     'check-pstack-sync.mjs',
     'check-single-entry-hub.mjs',
+    'check-cross-model-enforcement.mjs',
     'check-ui-slop.mjs',
     'check-blind-audit.mjs',
     'check-drawio-model.mjs',

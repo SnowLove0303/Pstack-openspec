@@ -71,6 +71,7 @@
   ],
   "l2Guards": {
     "singleEntryHub": "~/.gemini/ps-hub/scripts/check-single-entry-hub.mjs",
+    "crossModel": "~/.gemini/ps-hub/scripts/check-cross-model-enforcement.mjs",
     "uiSlop": "~/.gemini/ps-hub/scripts/check-ui-slop.mjs",
     "antiHardcoding": "~/.gemini/ps-hub/scripts/check-anti-hardcoding.mjs",
     "diffRegression": "~/.gemini/ps-hub/scripts/check-diff-regression-and-tampering.mjs",
