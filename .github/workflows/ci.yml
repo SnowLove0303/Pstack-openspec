@@ -59,6 +59,8 @@ jobs:
             scripts/tests/sync-to-global.test.mjs \
             scripts/tests/sync-to-dsh.test.mjs \
             scripts/tests/dsh-adapter.test.mjs \
+            scripts/tests/sync-to-workbuddy.test.mjs \
+            scripts/tests/workbuddy-adapter.test.mjs \
             scripts/tests/governance-corpus.test.mjs \
             scripts/tests/pstack-handoff.test.mjs \
             scripts/tests/protected-invariants.test.mjs \

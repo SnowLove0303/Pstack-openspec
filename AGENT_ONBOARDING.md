@@ -27,7 +27,7 @@ npm run guard:single-entry-hub
 2. **Step 1 (Explore)**: Query `~/.gemini/pstack-openspec-route-map.json` to bind a PStack Playbook, and look up `~/.gemini/ps-toolbox-index.json` (plus `~/.gemini/ps-toolbox/local-index.json` if needed) to `read_file` only the relevant skill/reference.
 3. **Step 2 (Gate 2)**: Author OpenSpec artifacts (`proposal.md`, `specs/`, `design.md`, `tasks.md` — 1:1 bijective task block per `[ISSUE-xx]`) + Dual-Checklist, and halt for approval.
 4. **Step 3–5 (Apply, Verify, Archive)**: Main agent executes routine changes directly under `[-]` lock (dispatch subagents/Swarm only for bulk context shielding, parallel fan-out, or contested `/interrogate`; reuse existing same-role agents first). Run zero-token L2 guards (`~/.gemini/ps-hub/scripts/check-*.mjs`), open VS Code Diff, deliver 1:1 checkoff (plus an item-by-item **Issue Ledger Final Audit Confirmation Table** for Problem Tasks, explicitly inviting user confirmation), and run `openspec validate --all --strict`.
-5. **Post-Task Universal Improvement Proposal**: Upon completing any task (across Antigravity, Codex, Claude Code, Cursor, or DeepSeek Harness), use the 4-step abstraction guide (`recursive-self-improvement-protocol.md`) to propose universal improvements; only after explicit user confirmation, write them into the target L2 guard/skill/principle and submit a PR to the repository.
+5. **Post-Task Universal Improvement Proposal**: Upon completing any task (across Antigravity, Codex, Claude Code, Cursor, DeepSeek Harness, or WorkBuddy), use the 4-step abstraction guide (`recursive-self-improvement-protocol.md`) to propose universal improvements; only after explicit user confirmation, write them into the target L2 guard/skill/principle and submit a PR to the repository.
 
 ---
 
@@ -59,11 +59,43 @@ Project-level install:
 ./scripts/install-to-harness.sh /path/to/my-project --skills dsh
 ```
 
-The project installer places the DSH adapter in `.dsh/skills/orbitstack-pstack-openspec/`, creates the `AGENTS.md` pointer, and verifies that OpenSpec wrote its project skills under `.agents/skills/openspec-*`. `all` includes DSH alongside the other four harness targets.
+The project installer places the DSH adapter in `.dsh/skills/orbitstack-pstack-openspec/`, creates the `AGENTS.md` pointer, and verifies that OpenSpec wrote its project skills under `.agents/skills/openspec-*`. `all` includes DSH alongside the other harness targets.
 
 ---
 
-## 3. Cross-Harness Out-of-the-Box Setup (Codex, Claude Code, Cursor & Others)
+## 3. WorkBuddy (Tencent WorkBuddy Desktop) — Native Single-Entry Hub Setup
+
+WorkBuddy loads always-on user rules from `~/.workbuddy/rules/*.md` and discovers skills from `~/.workbuddy/skills/`. The native adapter writes those roots directly and does not depend on the Antigravity `~/.gemini` tree:
+
+| Surface | Path | WorkBuddy role |
+| :--- | :--- | :--- |
+| Global rules | `~/.workbuddy/rules/ps-openspec-global.md` | Always-on global switch generated from the v3.00 `GEMINI.md` with frontmatter `alwaysApply: true` and `enabled: true` |
+| Entry skill | `~/.workbuddy/skills/orbitstack-pstack-openspec/SKILL.md` | Sole model-visible entry skill (`orbitstack-workbuddy/SKILL.md`) |
+| Hub | `~/.workbuddy/ps-hub/` | 12 managed skills, guards, helpers, docs, workflows, and pinned PStack mirror |
+| Toolbox and routes | `~/.workbuddy/ps-toolbox-index.json`, `~/.workbuddy/pstack-openspec-route-map.json` | On-demand guard/skill index and 23-route registry |
+| User slash workflow skills | `~/.workbuddy/skills/<command>/SKILL.md` | 12 user-invocable workflow skills hidden from the model catalog via `disable-model-invocation: true` |
+
+One-command global sync:
+
+```powershell
+node scripts/sync-to-workbuddy.mjs      # or: npm run sync:workbuddy
+```
+
+The sync is idempotent, writes only below the WorkBuddy root (default `~/.workbuddy` or `$WORKBUDDY_HOME`), and never edits `.gemini`, `.codex`, or `.dsh`. It adapts legacy hub paths to `~/.workbuddy/ps-hub`, maps Antigravity/Codex-only tools to WorkBuddy equivalents (`Skill`, `Read`, `Write`, `Edit`, `Grep`, `Glob`, `Bash`, `AskUserQuestion`, `TaskCreate`/`TaskUpdate`, `Agent`), and uses `openspec init --tools codebuddy --no-animation` for project OpenSpec setup.
+
+Project-level install:
+
+```powershell
+.\scripts\install-to-harness.ps1 -TargetDir "D:\MyProject" -SkillLocation workbuddy
+# Linux / macOS
+./scripts/install-to-harness.sh /path/to/my-project --skills workbuddy
+```
+
+The project installer places the WorkBuddy adapter in `.workbuddy/skills/orbitstack-pstack-openspec/`, appends the adapter pointer to `AGENTS.md`, and verifies that OpenSpec wrote its project skills under `.codebuddy/skills/openspec-*`. `all` includes WorkBuddy alongside the other harness targets.
+
+---
+
+## 4. Cross-Harness Out-of-the-Box Setup (Codex, Claude Code, Cursor & Others)
 
 Ps-openspec V3.00 ships with cross-platform installers that inject the pinned PStack source, route registry, OpenSpec setup, and harness-specific adapters into any target project:
 
@@ -71,7 +103,7 @@ Ps-openspec V3.00 ships with cross-platform installers that inject the pinned PS
   ```powershell
   .\scripts\install-to-harness.ps1 -TargetDir "D:\MyProject" -SkillLocation all
   ```
-  (`-SkillLocation` accepts `agents`, `gemini`, `claude`, `cursor`, `dsh`, or `all`.)
+  (`-SkillLocation` accepts `agents`, `gemini`, `claude`, `cursor`, `dsh`, `workbuddy`, or `all`.)
 - **Linux / macOS**:
   ```bash
   ./scripts/install-to-harness.sh /path/to/my-project all
@@ -85,10 +117,11 @@ Ps-openspec V3.00 ships with cross-platform installers that inject the pinned PS
 | **Claude Code** | `CLAUDE.md` / `AGENTS.md` | `.claude/skills/` | `openspec init --tools claude` |
 | **Cursor** | `.cursor/rules/` / `AGENTS.md` | `.cursor/skills/` + `bundle/pstack-upstream/` | `openspec init --tools cursor` |
 | **DeepSeek Harness (DSH)** | `~/.dsh/AGENTS.md` / project `AGENTS.md` | `~/.dsh/skills/orbitstack-pstack-openspec/` + `~/.dsh/ps-toolbox-index.json` | `openspec init --tools agents` |
+| **WorkBuddy** | `~/.workbuddy/rules/ps-openspec-global.md` / project `AGENTS.md` | `~/.workbuddy/skills/orbitstack-pstack-openspec/` + `~/.workbuddy/ps-toolbox-index.json` | `openspec init --tools codebuddy` |
 
 ---
 
-## 4. Source Locations & Package Verification
+## 5. Source Locations & Package Verification
 
 - Complete system reference: `docs/ps-openspec-system.md` and `docs/ps-openspec-gemini-system.md`
 - PStack upstream mirror: `bundle/pstack-upstream/` (`bundle/pstack-upstream.lock.json`)
@@ -99,5 +132,5 @@ Ps-openspec V3.00 ships with cross-platform installers that inject the pinned PS
 openspec validate --all --strict
 npm run guard:single-entry-hub
 .\scripts\audit-pstack-openspec-routing.ps1
-node --test scripts/tests/pstack-handoff.test.mjs scripts/tests/sync-to-global.test.mjs scripts/tests/sync-to-dsh.test.mjs scripts/tests/dsh-adapter.test.mjs tests/single-entry-hub.test.mjs
+node --test scripts/tests/pstack-handoff.test.mjs scripts/tests/sync-to-global.test.mjs scripts/tests/sync-to-dsh.test.mjs scripts/tests/dsh-adapter.test.mjs scripts/tests/sync-to-workbuddy.test.mjs scripts/tests/workbuddy-adapter.test.mjs tests/single-entry-hub.test.mjs
 ```

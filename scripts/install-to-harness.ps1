@@ -5,7 +5,7 @@ param (
     [string]$TargetDir = (Get-Location).Path,
 
     [Parameter(Mandatory = $false)]
-    [ValidateSet("agents", "gemini", "claude", "cursor", "dsh", "all")]
+    [ValidateSet("agents", "gemini", "claude", "cursor", "dsh", "workbuddy", "all")]
     [string]$SkillLocation = "agents",
 
     [Parameter(Mandatory = $false)]
@@ -82,7 +82,8 @@ $skillTargets = switch ($SkillLocation) {
     "claude" { @((Join-Path $TargetDir ".claude\skills")) }
     "cursor" { @((Join-Path $TargetDir ".cursor\skills")) }
     "dsh" { @((Join-Path $TargetDir ".dsh\skills")) }
-    "all" { @((Join-Path $TargetDir ".agents\skills"),(Join-Path $TargetDir ".gemini\skills"),(Join-Path $TargetDir ".claude\skills"),(Join-Path $TargetDir ".cursor\skills"),(Join-Path $TargetDir ".dsh\skills")) }
+    "workbuddy" { @((Join-Path $TargetDir ".workbuddy\skills")) }
+    "all" { @((Join-Path $TargetDir ".agents\skills"),(Join-Path $TargetDir ".gemini\skills"),(Join-Path $TargetDir ".claude\skills"),(Join-Path $TargetDir ".cursor\skills"),(Join-Path $TargetDir ".dsh\skills"),(Join-Path $TargetDir ".workbuddy\skills")) }
 }
 
 $openSpecTools = switch ($SkillLocation) {
@@ -91,12 +92,19 @@ $openSpecTools = switch ($SkillLocation) {
     "claude" { "claude" }
     "cursor" { "cursor" }
     "dsh" { "agents" }
-    "all" { "codex,gemini,claude,cursor" }
+    "workbuddy" { "codebuddy" }
+    "all" { "codex,gemini,claude,cursor,codebuddy" }
 }
 
 $openSpecSkillTargets = @(
     $skillTargets | ForEach-Object {
-        if ($_ -match [regex]::Escape('.dsh\skills')) { Join-Path $TargetDir ".agents\skills" } else { $_ }
+        if ($_ -match [regex]::Escape('.dsh\skills')) {
+            Join-Path $TargetDir ".agents\skills"
+        } elseif ($_ -match [regex]::Escape('.workbuddy\skills')) {
+            Join-Path $TargetDir ".codebuddy\skills"
+        } else {
+            $_
+        }
     } | Select-Object -Unique
 )
 
@@ -195,6 +203,8 @@ try {
             Join-Path $repoRoot "orbitstack-gemini"
         } elseif ($skillsRoot -match [regex]::Escape('.dsh\skills')) {
             Join-Path $repoRoot "orbitstack-dsh"
+        } elseif ($skillsRoot -match [regex]::Escape('.workbuddy\skills')) {
+            Join-Path $repoRoot "orbitstack-workbuddy"
         } else {
             Join-Path $repoRoot "orbitstack-codex"
         }
@@ -213,7 +223,7 @@ try {
         Copy-Item -LiteralPath $adapterSource -Destination $adapterTarget -Recurse
     }
 
-    $rulesFile = if ($SkillLocation -eq 'dsh') {
+    $rulesFile = if ($SkillLocation -eq 'dsh' -or $SkillLocation -eq 'workbuddy') {
         Join-Path $TargetDir "AGENTS.md"
     } elseif (Test-Path -LiteralPath (Join-Path $TargetDir "GEMINI.md")) {
         Join-Path $TargetDir "GEMINI.md"
@@ -229,6 +239,8 @@ try {
         ".gemini/skills/orbitstack-pstack-openspec/SKILL.md"
     } elseif ($SkillLocation -eq 'dsh') {
         ".dsh/skills/orbitstack-pstack-openspec/SKILL.md"
+    } elseif ($SkillLocation -eq 'workbuddy') {
+        ".workbuddy/skills/orbitstack-pstack-openspec/SKILL.md"
     } else {
         ".agents/skills/orbitstack-pstack-openspec/SKILL.md"
     }

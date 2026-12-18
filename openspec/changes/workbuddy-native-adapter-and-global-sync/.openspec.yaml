@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-18
+goal: Add a native WorkBuddy adapter, idempotent global sync under ~/.workbuddy,
+  and project installer support with tests, documentation, and CI wiring.

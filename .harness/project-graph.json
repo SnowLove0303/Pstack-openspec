@@ -157,11 +157,13 @@
         "orbitstack-gemini",
         "orbitstack-codex",
         "orbitstack-dsh",
+        "orbitstack-workbuddy",
         "packages"
       ],
       "entryPoints": [
         "orbitstack-gemini",
         "orbitstack-dsh",
+        "orbitstack-workbuddy",
         "packages"
       ],
       "dependencies": [
@@ -193,6 +195,8 @@
         "scripts/tests/gemini-adapter.test.mjs",
         "scripts/tests/dsh-adapter.test.mjs",
         "scripts/tests/sync-to-dsh.test.mjs",
+        "scripts/tests/workbuddy-adapter.test.mjs",
+        "scripts/tests/sync-to-workbuddy.test.mjs",
         "tests/project-architecture-graph.test.mjs"
       ],
       "dependencies": [
@@ -205,7 +209,9 @@
       "structuralGuards": [
         "scripts/tests/gemini-adapter.test.mjs",
         "scripts/tests/dsh-adapter.test.mjs",
-        "scripts/tests/sync-to-dsh.test.mjs"
+        "scripts/tests/sync-to-dsh.test.mjs",
+        "scripts/tests/workbuddy-adapter.test.mjs",
+        "scripts/tests/sync-to-workbuddy.test.mjs"
       ],
       "maintenanceItems": [
         {
