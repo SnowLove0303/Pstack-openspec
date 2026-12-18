@@ -49,7 +49,8 @@ case "$SKILL_LOCATION" in
   claude) SKILL_DIRS=("$TARGET_DIR/.claude/skills") ;;
   cursor) SKILL_DIRS=("$TARGET_DIR/.cursor/skills") ;;
   dsh) SKILL_DIRS=("$TARGET_DIR/.dsh/skills") ;;
-  all) SKILL_DIRS=("$TARGET_DIR/.agents/skills" "$TARGET_DIR/.gemini/skills" "$TARGET_DIR/.claude/skills" "$TARGET_DIR/.cursor/skills" "$TARGET_DIR/.dsh/skills") ;;
+  workbuddy) SKILL_DIRS=("$TARGET_DIR/.workbuddy/skills") ;;
+  all) SKILL_DIRS=("$TARGET_DIR/.agents/skills" "$TARGET_DIR/.gemini/skills" "$TARGET_DIR/.claude/skills" "$TARGET_DIR/.cursor/skills" "$TARGET_DIR/.dsh/skills" "$TARGET_DIR/.workbuddy/skills") ;;
   *)
     echo "Unknown skill location: $SKILL_LOCATION" >&2
     exit 1
@@ -63,13 +64,16 @@ case "$SKILL_LOCATION" in
   claude) OPENSPEC_TOOLS="claude" ;;
   cursor) OPENSPEC_TOOLS="cursor" ;;
   dsh) OPENSPEC_TOOLS="agents" ;;
-  all) OPENSPEC_TOOLS="codex,gemini,claude,cursor" ;;
+  workbuddy) OPENSPEC_TOOLS="codebuddy" ;;
+  all) OPENSPEC_TOOLS="codex,gemini,claude,cursor,codebuddy" ;;
 esac
 
 OPEN_SPEC_SKILL_DIRS=()
 for SKILL_DIR in "${SKILL_DIRS[@]}"; do
   if [[ "$SKILL_DIR" == *"/.dsh/skills" ]]; then
     OPEN_SPEC_SKILL_DIRS+=("$TARGET_DIR/.agents/skills")
+  elif [[ "$SKILL_DIR" == *"/.workbuddy/skills" ]]; then
+    OPEN_SPEC_SKILL_DIRS+=("$TARGET_DIR/.codebuddy/skills")
   else
     OPEN_SPEC_SKILL_DIRS+=("$SKILL_DIR")
   fi
@@ -174,6 +178,8 @@ for SKILL_DIR in "${SKILL_DIRS[@]}"; do
     CURRENT_ADAPTER_SOURCE="$REPO_ROOT/orbitstack-gemini"
   elif [[ "$SKILL_DIR" == *".dsh/skills"* ]]; then
     CURRENT_ADAPTER_SOURCE="$REPO_ROOT/orbitstack-dsh"
+  elif [[ "$SKILL_DIR" == *".workbuddy/skills"* ]]; then
+    CURRENT_ADAPTER_SOURCE="$REPO_ROOT/orbitstack-workbuddy"
   else
     CURRENT_ADAPTER_SOURCE="$REPO_ROOT/orbitstack-codex"
   fi
@@ -196,7 +202,7 @@ done
 
 RULES_FILE="$TARGET_DIR/AGENTS.md"
 TARGET_SKILL_REL=".agents/skills/orbitstack-pstack-openspec/SKILL.md"
-if [[ "$SKILL_LOCATION" == "dsh" ]]; then
+if [[ "$SKILL_LOCATION" == "dsh" || "$SKILL_LOCATION" == "workbuddy" ]]; then
   RULES_FILE="$TARGET_DIR/AGENTS.md"
 elif [[ -f "$TARGET_DIR/GEMINI.md" ]]; then
   RULES_FILE="$TARGET_DIR/GEMINI.md"
@@ -210,6 +216,8 @@ if [[ "$SKILL_LOCATION" == "gemini" ]]; then
   TARGET_SKILL_REL=".gemini/skills/orbitstack-pstack-openspec/SKILL.md"
 elif [[ "$SKILL_LOCATION" == "dsh" ]]; then
   TARGET_SKILL_REL=".dsh/skills/orbitstack-pstack-openspec/SKILL.md"
+elif [[ "$SKILL_LOCATION" == "workbuddy" ]]; then
+  TARGET_SKILL_REL=".workbuddy/skills/orbitstack-pstack-openspec/SKILL.md"
 fi
 
 POINTER="

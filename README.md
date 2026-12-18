@@ -2,7 +2,7 @@
 
 > **OrbitStack 轨道工程体系 · Agent 执行策略层 (Agent Execution Strategy Layer)**  
 > **Throughput Comes From Trust（吞吐量源于信任体系）**  
-> 本仓库将 Lauren Tan (`@poteto`) 的 `PStack` 工程准则、`OpenSpec` 增量生命周期与 `AI-Harness` 工程承重墙深度咬合，构建了一套以 **Single-Entry Hub（8 KB 单入口总开关）**、**L0–L4 分层与 Class A–D 防硬编码红线**、**双阶段双门禁闭环**、**12 大按需斜杠指令**、**两阶双轨与 `Why` 对抗性审计** 以及 **20 项 L2 自动化静态守卫** 为核心的工业级多智能体执行策略体系，原生支持 Antigravity、Codex、Claude Code、Cursor 与 DeepSeek Harness。
+> 本仓库将 Lauren Tan (`@poteto`) 的 `PStack` 工程准则、`OpenSpec` 增量生命周期与 `AI-Harness` 工程承重墙深度咬合，构建了一套以 **Single-Entry Hub（8 KB 单入口总开关）**、**L0–L4 分层与 Class A–D 防硬编码红线**、**双阶段双门禁闭环**、**12 大按需斜杠指令**、**两阶双轨与 `Why` 对抗性审计** 以及 **20 项 L2 自动化静态守卫** 为核心的工业级多智能体执行策略体系，原生支持 Antigravity、Codex、Claude Code、Cursor、DeepSeek Harness 与 WorkBuddy。
 
 ---
 
@@ -249,6 +249,7 @@ Pstack-openspec/
 ├── AGENTS.md / Agent.md          # 项目级仓库宪法 (含 L0-L4 与维护者角色强制记忆)
 ├── AGENT_ONBOARDING.md           # V3.00 Antigravity 与多 Harness 开箱即用配置指南
 ├── orbitstack-dsh/               # DeepSeek Harness 原生适配器
+├── orbitstack-workbuddy/         # WorkBuddy 原生适配器
 ├── .harness/project-graph.json   # 模块架构拓扑与守卫登记图
 ├── bundle/pstack-upstream/       # Lauren Tan 官方 PStack 只读上游镜像 (v0.15.51)
 ├── workflows/                    # 12 个斜杠指令源文档 (同步至 ps-openspec 插件)
@@ -304,7 +305,22 @@ node scripts/sync-to-dsh.mjs      # 或 npm run sync:dsh
 
 DSH 适配器安装在项目的 `.dsh/skills/`；OpenSpec 使用 `--tools agents` 并把 `openspec-*` 技能写入 DSH 同样会扫描的 `.agents/skills/`。`all` 同时包含 `dsh`。路径、工具（`read`/`grep`/`glob`/`pwsh`/`skill` 等）与 OpenSpec 初始化的完整映射见 [`orbitstack-dsh/SKILL.md`](orbitstack-dsh/SKILL.md) 与 [`AGENT_ONBOARDING.md`](AGENT_ONBOARDING.md)。
 
-### 12.4 全量回归校验与打包归档
+### 12.4 WorkBuddy 原生全局适配
+WorkBuddy 从 `~/.workbuddy/rules/` 加载用户级常驻规则、从 `~/.workbuddy/skills/` 发现用户级技能，并读取 `$WORKBUDDY_HOME`（默认 `~/.workbuddy`）作为配置根；无需依赖 Antigravity 的 `~/.gemini` 目录：
+
+```powershell
+node scripts/sync-to-workbuddy.mjs      # 或 npm run sync:workbuddy
+```
+
+同步会幂等写入 `~/.workbuddy/rules/ps-openspec-global.md`（`alwaysApply: true` 全局总开关）、唯一模型可见入口 `~/.workbuddy/skills/orbitstack-pstack-openspec/SKILL.md`、12 个 `disable-model-invocation: true` 的用户斜杠工作流、`~/.workbuddy/ps-hub/` 技能与守卫库、`~/.workbuddy/ps-toolbox-index.json` 与 `~/.workbuddy/pstack-openspec-route-map.json`；只写目标 WorkBuddy 根，不写 `.gemini`、`.codex` 或 `.dsh`。项目级安装使用：
+
+```powershell
+.\scripts\install-to-harness.ps1 -TargetDir "D:\MyProject" -SkillLocation workbuddy
+```
+
+WorkBuddy 适配器安装在项目的 `.workbuddy/skills/`；OpenSpec 使用 `openspec init --tools codebuddy --no-animation`，把 `openspec-*` 技能写入 `.codebuddy/skills/` 并把适配器指针追加到项目 `AGENTS.md`。`all` 同时包含 `workbuddy`。路径、工具（`Skill`/`Read`/`Grep`/`Glob`/`Bash`/`Edit`/`Write`/`AskUserQuestion` 等）与 OpenSpec 初始化的完整映射见 [`orbitstack-workbuddy/SKILL.md`](orbitstack-workbuddy/SKILL.md) 与 [`AGENT_ONBOARDING.md`](AGENT_ONBOARDING.md)。
+
+### 12.5 全量回归校验与打包归档
 ```powershell
 npm run guard:single-entry-hub
 npm run guard:anti-hardcoding -- --git-diff
@@ -314,6 +330,7 @@ npm run guard:privacy
 npm run guard:neutrality
 npm run guard:unslop
 node --test tests/single-entry-hub.test.mjs tests/cross-batch-why-audit.test.mjs tests/cognitive-non-delegation.test.mjs tests/ui-shadcn-computer-system.test.mjs tests/harness-enforcement-assessment.test.mjs
+node --test scripts/tests/sync-to-workbuddy.test.mjs scripts/tests/workbuddy-adapter.test.mjs
 ```
 - **打包 V3.00 发布资产**：`pnpm pack:bundle`（生成 `dist/Ps-openspec-V3.00-Gemini.zip` 与 `dist/Ps-openspec-V3.00.zip`）
 - **npm 基座包补丁层维护**：`packages/ai-harness/` 通过补丁层维护 `templates/`、`schemas/` 与 `.agents/`，严禁将主机耦合信息写入随包文档，详细说明见 [`packages/ai-harness/README.md`](packages/ai-harness/README.md)。
